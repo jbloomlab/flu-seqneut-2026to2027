@@ -9,8 +9,9 @@ against the corresponding curation TSV to bring in the `selection_file` and
 match_genbank `prot_sequence` + `strain`).
 """
 
-import pandas as pd
 import sys
+
+import pandas as pd
 
 
 def build_curation_lookup(curated_tsv_path, subtype):
@@ -121,9 +122,11 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
         ]
         if missing:
             msg_lines = [
-                f"ERROR: {len(missing)} curated strain(s) (subtype {subtype}) have no "
-                f"matching row in '{csv_path}' via (prot_sequence, strain) pair. The "
-                f"GenBank match file is missing library strains; regenerate/refresh it."
+                (
+                    f"ERROR: {len(missing)} curated strain(s) (subtype {subtype}) have no "
+                    f"matching row in '{csv_path}' via (prot_sequence, strain) pair. The "
+                    f"GenBank match file is missing library strains; regenerate/refresh it."
+                )
             ]
             for seq, strain in missing[:20]:
                 msg_lines.append(f"  - {subtype} / {strain} / seq_len={len(seq)}")
@@ -214,12 +217,12 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
     combined_df.to_csv(output_tsv, sep="\t", index=False)
 
     # Print summary statistics
-    print(f"Successfully aggregated library strains:")
+    print("Successfully aggregated library strains:")
     print(f"  - Total strains: {len(combined_df)}")
     for subtype in subtypes:
         count = (combined_df["subtype"] == subtype).sum()
         print(f"  - {subtype}: {count} strains")
-    print(f"  - selection_file value counts:")
+    print("  - selection_file value counts:")
     for val, count in combined_df["selection_file"].value_counts().items():
         print(f"      {val}: {count}")
     print(f"  - Output written to: {output_tsv}")

@@ -11,10 +11,11 @@ positions map correctly into combined HA1+HA2 sequences used downstream.
 Epitope columns are 0 for any site not present in the epitope JSON.
 """
 
-import sys
 import json
-import pandas as pd
+import sys
 from pathlib import Path
+
+import pandas as pd
 
 
 def parse_gff(gff_path):
@@ -182,7 +183,7 @@ def parse_epitope_json(json_path):
                 f"Expected positions to be a dict for protein {protein}, got {type(positions)}"
             )
 
-        for protein_site_str, value in positions.items():
+        for protein_site_str in positions:
             # protein_site is a string like "145", convert to int
             protein_site = int(protein_site_str)
             epitope_sites.append((protein, protein_site))

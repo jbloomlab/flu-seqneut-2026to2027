@@ -24,6 +24,7 @@ orders.
 
 import csv
 import datetime
+import itertools
 import logging
 import re
 import sys
@@ -388,7 +389,7 @@ def _check_sequential_sn_ids(ids: list[str], context: str) -> None:
             )
             return
         parsed.append(int(m.group(1)))
-    for a, b in zip(parsed, parsed[1:]):
+    for a, b in itertools.pairwise(parsed):
         if b != a + 1:
             log.warning(
                 f"{context}: matched IDs {ids} are not sequential "
@@ -877,8 +878,7 @@ def write_haplotypes_by_subtype(rows: list[dict], output_dir: Path) -> None:
         filepath = output_dir / filename
         haplotypes = sorted(by_subtype[subtype])
         with open(filepath, "w") as f:
-            for haplotype in haplotypes:
-                f.write(haplotype + "\n")
+            f.writelines(haplotype + "\n" for haplotype in haplotypes)
         log.info(
             f"Haplotypes file written ({len(haplotypes)} unique haplotypes): {filepath}"
         )

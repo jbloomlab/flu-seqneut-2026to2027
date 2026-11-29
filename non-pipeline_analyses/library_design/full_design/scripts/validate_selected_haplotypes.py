@@ -15,9 +15,10 @@ This script:
 
 import os
 import sys
-import pandas as pd
-import matplotlib.pyplot as plt
+
 import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
 
 matplotlib.use("Agg")  # Non-interactive backend
 
@@ -187,7 +188,7 @@ def validate_sequences(
     # Read haplotype names from selection files, tracking which file(s) named each haplotype.
     # Build {haplotype_name: [basename, basename, ...]} so we can record the source file(s)
     # in the selection_file column. Order is preserved from the order of select_files.
-    print(f"\nReading selection files...")
+    print("\nReading selection files...")
     selected_haplotype_names = set()
     haplotype_to_files = (
         {}
@@ -283,7 +284,7 @@ def validate_sequences(
         ]
         if missing_overrides:
             raise ValueError(
-                f"The following override haplotypes were not found in the input data:\n"
+                "The following override haplotypes were not found in the input data:\n"
                 + "\n".join(f"  - {h}" for h in missing_overrides)
                 + f"\n\nAvailable haplotypes: {sorted(existing_haplotypes)[:10]}..."
             )
@@ -394,19 +395,19 @@ def validate_sequences(
         f.write("Amino Acid Validity Check:\n")
         f.write(f"  Total haplotypes: {len(df)}\n\n")
 
-        f.write(f"  HA1 (representative_strain_ha1_sequence):\n")
+        f.write("  HA1 (representative_strain_ha1_sequence):\n")
         f.write(f"    Valid:   {n_ha1_valid} ({100*n_ha1_valid/len(df):.1f}%)\n")
         f.write(f"    Invalid: {n_ha1_invalid} ({100*n_ha1_invalid/len(df):.1f}%)\n")
         if ha1_invalid_chars:
             f.write(f"    Invalid characters: {sorted(ha1_invalid_chars)}\n")
-            f.write(f"    Examples:\n")
+            f.write("    Examples:\n")
             for _, row in df[~df["valid_ha1_sequence"]].head(5).iterrows():
                 bad = sorted(set(row["representative_strain_ha1_sequence"]) - VALID_AA)
                 f.write(f"      {row['derived_haplotype']}: contains {bad}\n")
         else:
-            f.write(f"    ✓ All HA1 sequences contain only valid amino acids\n")
+            f.write("    ✓ All HA1 sequences contain only valid amino acids\n")
 
-        f.write(f"\n  HA2 (representative_ha2_sequence):\n")
+        f.write("\n  HA2 (representative_ha2_sequence):\n")
         f.write(f"    Valid:   {n_ha2_valid} ({100*n_ha2_valid/len(df):.1f}%)\n")
         f.write(f"    Invalid: {n_ha2_invalid} ({100*n_ha2_invalid/len(df):.1f}%)")
         if n_ha2_missing > 0:
@@ -415,17 +416,17 @@ def validate_sequences(
             f.write("\n")
         if ha2_invalid_chars:
             f.write(f"    Invalid characters: {sorted(ha2_invalid_chars)}\n")
-            f.write(f"    Examples:\n")
+            f.write("    Examples:\n")
             for _, row in (
                 df[~df["valid_ha2_sequence"] & sequences_ha2.notna()].head(5).iterrows()
             ):
                 bad = sorted(set(row["representative_ha2_sequence"]) - VALID_AA)
                 f.write(f"      {row['derived_haplotype']}: contains {bad}\n")
         elif n_ha2_missing == 0:
-            f.write(f"    ✓ All HA2 sequences contain only valid amino acids\n")
+            f.write("    ✓ All HA2 sequences contain only valid amino acids\n")
 
         if n_ha2_missing > 0:
-            f.write(f"    Haplotypes with missing HA2 sequence:\n")
+            f.write("    Haplotypes with missing HA2 sequence:\n")
             for _, row in df[sequences_ha2.isna()].head(5).iterrows():
                 f.write(
                     f"      {row['derived_haplotype']} (strain: {row['representative_strain']})\n"
@@ -433,7 +434,7 @@ def validate_sequences(
             if n_ha2_missing > 5:
                 f.write(f"      ... and {n_ha2_missing - 5} more\n")
 
-        f.write(f"\n  Combined validity (both segments must pass):\n")
+        f.write("\n  Combined validity (both segments must pass):\n")
         f.write(
             f"    Both valid:       {n_both_valid} ({100*n_both_valid/len(df):.1f}%)\n"
         )
@@ -489,13 +490,13 @@ def validate_sequences(
         f.write(
             f"  Total sequences (selected haplotypes): {total_sequences_selected:,}\n"
         )
-        f.write(f"  ✓ All selected haplotypes have valid HA1 and HA2 sequences\n")
+        f.write("  ✓ All selected haplotypes have valid HA1 and HA2 sequences\n")
 
         # selection_file summary
-        f.write(f"\n  selection_file value counts (non-null):\n")
+        f.write("\n  selection_file value counts (non-null):\n")
         sf_counts = df["selection_file"].dropna().value_counts()
         if len(sf_counts) == 0:
-            f.write(f"    (no haplotypes were named by any selection file)\n")
+            f.write("    (no haplotypes were named by any selection file)\n")
         else:
             for val, count in sf_counts.items():
                 f.write(f"    {val}: {count}\n")
@@ -508,7 +509,7 @@ def validate_sequences(
 
     # Create scatter plot
     # Four validity categories: both valid, HA1 invalid only, HA2 invalid only, both invalid
-    fig, ax = plt.subplots(figsize=(12, 8))
+    _fig, ax = plt.subplots(figsize=(12, 8))
 
     plot_groups = [
         (
@@ -579,7 +580,7 @@ def validate_sequences(
     plt.close()
 
     total_sequences_selected = df[df["selected_haplotype"]]["count"].sum()
-    print(f"Validation complete:")
+    print("Validation complete:")
     print(f"  HA1 sequence length: {ha1_seq_length}")
     print(f"  HA2 sequence length: {ha2_seq_length} ({n_ha2_missing} missing)")
     print(f"  HA1 valid: {n_ha1_valid}/{len(df)} ({100*n_ha1_valid/len(df):.1f}%)")
@@ -593,10 +594,10 @@ def validate_sequences(
     )
     print(f"  Total sequences (valid): {total_sequences_valid:,}")
     print(f"  Total sequences (selected): {total_sequences_selected:,}")
-    print(f"  selection_file value counts (non-null):")
+    print("  selection_file value counts (non-null):")
     sf_counts = df["selection_file"].dropna().value_counts()
     if len(sf_counts) == 0:
-        print(f"    (no haplotypes were named by any selection file)")
+        print("    (no haplotypes were named by any selection file)")
     else:
         for val, count in sf_counts.items():
             print(f"    {val}: {count}")

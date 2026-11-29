@@ -26,7 +26,6 @@ import sys
 from pathlib import Path
 
 import yaml
-
 from Bio.Seq import Seq
 
 log = logging.getLogger(__name__)

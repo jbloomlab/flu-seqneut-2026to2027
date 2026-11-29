@@ -5,9 +5,10 @@ This script combines selected and nonselected haplotypes, validates sequences,
 and creates alignment and metadata files for building nextstrain trees.
 """
 
-import pandas as pd
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pandas as pd
 
 
 def validate_sequences(df, seq_col="representative_strain_ha1_ha2_sequence"):
@@ -189,7 +190,7 @@ def main(snakemake):
     # Check that all color_by_metadata columns exist
     color_by_metadata = snakemake.params.color_by_metadata
     missing_columns = []
-    for col in color_by_metadata.keys():
+    for col in color_by_metadata:
         if col not in combined_df.columns:
             missing_columns.append(col)
 

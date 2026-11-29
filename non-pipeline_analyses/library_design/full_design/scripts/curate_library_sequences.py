@@ -22,10 +22,11 @@ This script:
 11. Outputs a FASTA file with combined HA1+HA2 sequences for selected haplotypes
 """
 
-import sys
 import os
-import pandas as pd
 import re
+import sys
+
+import pandas as pd
 
 # Valid amino acid characters (20 standard amino acids)
 VALID_AA = set("ACDEFGHIKLMNPQRSTVWY")
@@ -36,7 +37,7 @@ def has_valid_amino_acids(seq):
     return all(aa in VALID_AA for aa in seq)
 
 
-def parse_gff_for_regions(gff_path, gene_names=["HA1", "HA2"]):
+def parse_gff_for_regions(gff_path, gene_names=None):
     """
     Parse GFF file and extract nucleotide coordinates for specified genes.
 
@@ -57,10 +58,12 @@ def parse_gff_for_regions(gff_path, gene_names=["HA1", "HA2"]):
     ValueError
         If required genes are not found in GFF
     """
+    if gene_names is None:
+        gene_names = ["HA1", "HA2"]
     regions = {}
     with open(gff_path) as f:
         for line in f:
-            if line.startswith("##") or line.startswith("#"):
+            if line.startswith(("##", "#")):
                 continue
             if not line.strip():
                 continue
@@ -468,10 +471,10 @@ def curate_library_sequences(
     print(f"Read {len(df_validated)} validated haplotypes from {valid_haplotypes_path}")
     print(f"  Selected: {df_validated['selected_haplotype'].sum()}")
     print(f"  Non-selected: {(~df_validated['selected_haplotype']).sum()}")
-    print(f"  selection_file value counts (non-null):")
+    print("  selection_file value counts (non-null):")
     sf_counts = df_validated["selection_file"].dropna().value_counts()
     if len(sf_counts) == 0:
-        print(f"    (none)")
+        print("    (none)")
     else:
         for val, count in sf_counts.items():
             print(f"    {val}: {count}")
@@ -496,7 +499,7 @@ def curate_library_sequences(
                 df_additional = process_additional_haplotypes(
                     df_additional, gff_path, input_format, subtype
                 )
-                print(f"  Successfully extracted HA1 and HA2 regions")
+                print("  Successfully extracted HA1 and HA2 regions")
 
             # Ensure required columns exist after processing
             for col in [
@@ -515,7 +518,7 @@ def curate_library_sequences(
             # Tag with basename of this additional file
             df_additional["selection_file"] = os.path.basename(path)
 
-            print(f"  All additional haplotypes are marked as selected")
+            print("  All additional haplotypes are marked as selected")
             print(f"  selection_file: {os.path.basename(path)}")
 
             dfs_to_combine.append(df_additional)
@@ -544,7 +547,7 @@ def curate_library_sequences(
     )
 
     print(
-        f"\nCreated combined HA1+HA2 sequence column 'representative_strain_ha1_ha2_sequence'"
+        "\nCreated combined HA1+HA2 sequence column 'representative_strain_ha1_ha2_sequence'"
     )
 
     # Check for duplicate representative_strain values
@@ -594,7 +597,7 @@ def curate_library_sequences(
     library_strains = df_selected["representative_strain"].values
 
     # Compute HA1 nearest library strain (independent search)
-    print(f"\nComputing HA1 Hamming distances to nearest library strain...")
+    print("\nComputing HA1 Hamming distances to nearest library strain...")
     ha1_distances = []
     ha1_nearest_strains = []
 
@@ -613,7 +616,7 @@ def curate_library_sequences(
     print(f"  Computed HA1 Hamming distances for {len(df_combined)} haplotypes")
 
     # Compute HA1+HA2 nearest library strain (independent search)
-    print(f"\nComputing HA1+HA2 Hamming distances to nearest library strain...")
+    print("\nComputing HA1+HA2 Hamming distances to nearest library strain...")
     ha1_ha2_distances = []
     ha1_ha2_nearest_strains = []
 
@@ -681,9 +684,7 @@ def curate_library_sequences(
         print(f"    {epitope_col}: {len(positions)} HA1 sites")
 
     # Compute epitope-specific distances using HA1 sequences and HA1 nearest library strain
-    print(
-        f"\nComputing HA1 epitope-specific distances to nearest HA1 library strain..."
-    )
+    print("\nComputing HA1 epitope-specific distances to nearest HA1 library strain...")
 
     # Build a lookup from strain name to HA1 sequence for the nearest-strain dereference
     ha1_seq_by_strain = dict(
@@ -822,10 +823,10 @@ def curate_library_sequences(
             f.write(f">{row['representative_strain']}\n")
             f.write(f"{row['representative_strain_ha1_ha2_sequence']}\n")
 
-    print(f"\nOutputs:")
+    print("\nOutputs:")
     print(f"  Selected haplotypes: {selected_output_path}")
     print(f"    {len(df_selected)} haplotypes")
-    print(f"    selection_file value counts:")
+    print("    selection_file value counts:")
     for val, count in df_selected["selection_file"].value_counts().items():
         print(f"      {val}: {count}")
     print(f"  Non-selected haplotypes: {nonselected_output_path}")
@@ -833,7 +834,7 @@ def curate_library_sequences(
     print(f"  Library FASTA: {library_fasta_path}")
     print(f"    {len(df_selected)} sequences (combined HA1+HA2)")
 
-    print(f"\nCuration complete ✓")
+    print("\nCuration complete ✓")
 
 
 if __name__ == "__main__":

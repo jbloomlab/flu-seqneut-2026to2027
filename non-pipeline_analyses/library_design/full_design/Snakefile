@@ -9,10 +9,12 @@ from pathlib import Path
 
 snakemake.utils.min_version("9.0")
 
+
 configfile: "config.yaml"
 
 
 include: "rules/common.smk"
+
 
 # Define subtypes as wildcards
 SUBTYPES = config["subtypes"]
@@ -21,65 +23,90 @@ SUBTYPES = config["subtypes"]
 # Rule all: define final outputs
 rule all:
     input:
-        expand("results/recent_haplotype_validation/{subtype}_validation_report.txt", subtype=SUBTYPES),
-        expand("results/recent_haplotype_validation/{subtype}_valid_haplotypes.tsv", subtype=SUBTYPES),
-        expand("results/recent_haplotype_validation/{subtype}_invalid_haplotypes.tsv", subtype=SUBTYPES),
-        expand("results/curated_library/{subtype}_selected_haplotypes.tsv", subtype=SUBTYPES),
-        expand("results/curated_library/{subtype}_nonselected_haplotypes.tsv", subtype=SUBTYPES),
-        expand("results/site_annotations/{subtype}_site_annotations.tsv", subtype=SUBTYPES),
+        expand(
+            "results/recent_haplotype_validation/{subtype}_validation_report.txt",
+            subtype=SUBTYPES,
+        ),
+        expand(
+            "results/recent_haplotype_validation/{subtype}_valid_haplotypes.tsv",
+            subtype=SUBTYPES,
+        ),
+        expand(
+            "results/recent_haplotype_validation/{subtype}_invalid_haplotypes.tsv",
+            subtype=SUBTYPES,
+        ),
+        expand(
+            "results/curated_library/{subtype}_selected_haplotypes.tsv",
+            subtype=SUBTYPES,
+        ),
+        expand(
+            "results/curated_library/{subtype}_nonselected_haplotypes.tsv",
+            subtype=SUBTYPES,
+        ),
+        expand(
+            "results/site_annotations/{subtype}_site_annotations.tsv", subtype=SUBTYPES
+        ),
         expand("results/tree/{subtype}_auspice.json", subtype=SUBTYPES),
-        "results/aggregated_library_strains/library_strains.tsv"
+        "results/aggregated_library_strains/library_strains.tsv",
 
 
 # Rule to validate recent haplotypes
 rule validate_selected_haplotypes:
     input:
         tsv=lambda wildcards: config["recent_haplotypes"][wildcards.subtype],
-        select_files=lambda wildcards: config["select_recent_haplotype_files"][wildcards.subtype]
+        select_files=lambda wildcards: config["select_recent_haplotype_files"][
+            wildcards.subtype
+        ],
     output:
         report="results/recent_haplotype_validation/{subtype}_validation_report.txt",
         scatter="results/recent_haplotype_validation/{subtype}_count_scatter.pdf",
         valid_haplotypes="results/recent_haplotype_validation/{subtype}_valid_haplotypes.tsv",
-        invalid_haplotypes="results/recent_haplotype_validation/{subtype}_invalid_haplotypes.tsv"
-    params:
-        override_haplotypes=lambda wildcards: config["override_select_recent_haplotypes"][wildcards.subtype]
+        invalid_haplotypes="results/recent_haplotype_validation/{subtype}_invalid_haplotypes.tsv",
     log:
-        "results/recent_haplotype_validation/{subtype}_log.txt"
+        "results/recent_haplotype_validation/{subtype}_log.txt",
     conda:
         "environment.yml"
+    params:
+        override_haplotypes=lambda wildcards: config[
+            "override_select_recent_haplotypes"
+        ][wildcards.subtype],
     script:
         "scripts/validate_selected_haplotypes.py"
+
 
 # Rule to fetch epitope site definitions
 rule fetch_epitope_sites:
     output:
-        json="results/epitopes/{subtype}_{epitope_map}.json"
-    params:
-        url=lambda wildcards: config["epitope_sites"][wildcards.subtype][wildcards.epitope_map]
+        json="results/epitopes/{subtype}_{epitope_map}.json",
     log:
-        "results/epitopes/{subtype}_{epitope_map}_log.txt"
+        "results/epitopes/{subtype}_{epitope_map}_log.txt",
     conda:
         "environment.yml"
+    params:
+        url=lambda wildcards: config["epitope_sites"][wildcards.subtype][
+            wildcards.epitope_map
+        ],
     shell:
         """
-        curl -L -o {output.json} {params.url} &> {log}
+        curl -L -o {output.json} {params.url} &>{log}
         """
 
 
 # Rule to fetch GFF files for numbering scheme mapping
 rule fetch_gff:
     output:
-        gff="results/gffs/{subtype}_genemap.gff"
-    params:
-        url=lambda wildcards: config["gffs"][wildcards.subtype]
+        gff="results/gffs/{subtype}_genemap.gff",
     log:
-        "results/gffs/{subtype}_log.txt"
+        "results/gffs/{subtype}_log.txt",
     conda:
         "environment.yml"
+    params:
+        url=lambda wildcards: config["gffs"][wildcards.subtype],
     shell:
         """
-        curl -L -o {output.gff} {params.url} &> {log}
+        curl -L -o {output.gff} {params.url} &>{log}
         """
+
 
 # Rule to parse GFF and epitope sites to create site annotations
 rule create_site_annotations:
@@ -88,15 +115,16 @@ rule create_site_annotations:
         epitope_jsons=lambda wildcards: [
             f"results/epitopes/{wildcards.subtype}_{epitope_map}.json"
             for epitope_map in config["epitope_sites"][wildcards.subtype]
-        ]
+        ],
     output:
-        tsv="results/site_annotations/{subtype}_site_annotations.tsv"
+        tsv="results/site_annotations/{subtype}_site_annotations.tsv",
     log:
-        "results/site_annotations/{subtype}_log.txt"
+        "results/site_annotations/{subtype}_log.txt",
     conda:
         "environment.yml"
     script:
         "scripts/create_site_annotations.py"
+
 
 # Rule to build provisional-haplotype TSVs from plain lists of haplotype names.
 #
@@ -106,13 +134,15 @@ rule create_site_annotations:
 # single source of truth and a stale TSV cannot silently disagree with it.
 rule build_provisional_haplotypes:
     input:
-        haplotype_list=lambda wildcards: config["provisional_haplotypes"][wildcards.subtype],
+        haplotype_list=lambda wildcards: config["provisional_haplotypes"][
+            wildcards.subtype
+        ],
         vcm_tsv=lambda wildcards: config["recent_haplotypes"][wildcards.subtype],
         script="scripts/build_provisional_haplotypes.py",
     output:
-        tsv="results/provisional_haplotypes/{subtype}_provisional_haplotypes.tsv"
+        tsv="results/provisional_haplotypes/{subtype}_provisional_haplotypes.tsv",
     log:
-        "results/provisional_haplotypes/{subtype}_log.txt"
+        "results/provisional_haplotypes/{subtype}_log.txt",
     conda:
         "environment.yml"
     shell:
@@ -120,7 +150,7 @@ rule build_provisional_haplotypes:
         python {input.script} \
             --vcm-tsv {input.vcm_tsv} \
             --haplotype-list {input.haplotype_list} \
-            --output {output.tsv} &> {log}
+            --output {output.tsv} &>{log}
         """
 
 
@@ -128,39 +158,42 @@ rule build_provisional_haplotypes:
 rule curate_library_sequences:
     input:
         valid_haplotypes="results/recent_haplotype_validation/{subtype}_valid_haplotypes.tsv",
-        additional_haplotypes=lambda wildcards: additional_haplotype_files(wildcards.subtype),
+        additional_haplotypes=lambda wildcards: additional_haplotype_files(
+            wildcards.subtype
+        ),
         gff="results/gffs/{subtype}_genemap.gff",
-        site_annotations="results/site_annotations/{subtype}_site_annotations.tsv"
+        site_annotations="results/site_annotations/{subtype}_site_annotations.tsv",
     output:
         selected_haplotypes="results/curated_library/{subtype}_selected_haplotypes.tsv",
         nonselected_haplotypes="results/curated_library/{subtype}_nonselected_haplotypes.tsv",
-        library_fasta="results/curated_library/{subtype}_library_haplotypes.fa"
+        library_fasta="results/curated_library/{subtype}_library_haplotypes.fa",
     log:
-        "results/curated_library/{subtype}_log.txt"
+        "results/curated_library/{subtype}_log.txt",
     conda:
         "environment.yml"
     script:
         "scripts/curate_library_sequences.py"
 
+
 # Rule to match library proteins to closest Genbank nucleotide sequences
 rule match_genbank:
     input:
         query_prots="results/curated_library/{subtype}_library_haplotypes.fa",
-        script="match_prot_to_genbank_nt/match_prot_to_genbank_nt.py"
+        script="match_prot_to_genbank_nt/match_prot_to_genbank_nt.py",
     output:
-        csv="results/genbank_match/{subtype}/match_prot_to_genbank_nt.csv"
+        csv="results/genbank_match/{subtype}/match_prot_to_genbank_nt.csv",
+    log:
+        "results/genbank_match/{subtype}_log.txt",
+    conda:
+        "match_prot_to_genbank_nt/environment.yaml"
+    threads: 8
+    resources:
+        cpus_per_task=8,
     params:
         taxon="Influenza A virus",
         # derived from the output file rather than hardcoded, so the path stays correct
         # without a shared filesystem (`snakemake --lint`)
-        outdir=lambda wildcards, output: str(Path(output.csv).parent)
-    log:
-        "results/genbank_match/{subtype}_log.txt"
-    threads: 8
-    resources:
-        cpus_per_task=8
-    conda:
-        "match_prot_to_genbank_nt/environment.yaml"
+        outdir=lambda wildcards, output: str(Path(output.csv).parent),
     shell:
         """
         python {input.script} \
@@ -168,8 +201,9 @@ rule match_genbank:
             --taxon "{params.taxon}" \
             --outdir {params.outdir} \
             --existing-outdir delete \
-            --threads {threads} &> {log}
+            --threads {threads} &>{log}
         """
+
 
 # Rule to prepare nextstrain tree input files
 rule prepare_nextstrain_tree:
@@ -177,18 +211,22 @@ rule prepare_nextstrain_tree:
         selected="results/curated_library/{subtype}_selected_haplotypes.tsv",
         nonselected="results/curated_library/{subtype}_nonselected_haplotypes.tsv",
         gff="results/gffs/{subtype}_genemap.gff",
-        outgroup_fasta=lambda wildcards: config["nextstrain_tree"][wildcards.subtype]["outgroup"]
+        outgroup_fasta=lambda wildcards: config["nextstrain_tree"][wildcards.subtype][
+            "outgroup"
+        ],
     output:
         alignment="results/tree/{subtype}_nextstrain_input/alignment.fa",
         metadata="results/tree/{subtype}_nextstrain_input/metadata.tsv",
-        outgroup_ha1ha2 = "results/outgroups/{subtype}_outgroup_ha1ha2.fa"
-    params:
-        color_by_metadata=lambda wildcards: config["nextstrain_tree"][wildcards.subtype]["color_by_metadata"],
-        subtype = "{subtype}"
+        outgroup_ha1ha2="results/outgroups/{subtype}_outgroup_ha1ha2.fa",
     log:
-        "results/tree/{subtype}_nextstrain_input/log.txt"
+        "results/tree/{subtype}_nextstrain_input/log.txt",
     conda:
         "environment.yml"
+    params:
+        color_by_metadata=lambda wildcards: config["nextstrain_tree"][
+            wildcards.subtype
+        ]["color_by_metadata"],
+        subtype="{subtype}",
     script:
         "scripts/prepare_nextstrain_tree.py"
 
@@ -198,8 +236,7 @@ for subtype in SUBTYPES:
     module_name = f"nextstrain_prot_titers_tree_{subtype}"
 
     module:
-        name:
-            module_name
+        name: module_name
         snakefile:
             "nextstrain-prot-titers-tree/Snakefile"
         config:
@@ -211,26 +248,36 @@ for subtype in SUBTYPES:
                 "outgroup": f"results/outgroups/{subtype}_outgroup_ha1ha2.fa",
                 "metadata": f"results/tree/{subtype}_nextstrain_input/metadata.tsv",
                 "site_numbering_map": f"results/site_annotations/{subtype}_site_annotations.tsv",
-                "color_by_metadata": config["nextstrain_tree"][subtype]["color_by_metadata"],
-                "display_defaults": config["nextstrain_tree"][subtype]["display_defaults"],
-                "addtl_export_args": config["nextstrain_tree"][subtype]["addtl_export_args"],
+                "color_by_metadata": config["nextstrain_tree"][subtype][
+                    "color_by_metadata"
+                ],
+                "display_defaults": config["nextstrain_tree"][subtype][
+                    "display_defaults"
+                ],
+                "addtl_export_args": config["nextstrain_tree"][subtype][
+                    "addtl_export_args"
+                ],
             }
 
     use rule * from module_name as module_name*
+
 
 # Rule to aggregate library strains from all subtypes
 rule aggregate_library_strains:
     input:
         # Frozen committed CSVs or live match_genbank output, per freeze_genbank_match.
         csvs=[genbank_match_csv(subtype) for subtype in SUBTYPES],
-        curated_tsvs = expand("results/curated_library/{subtype}_selected_haplotypes.tsv", subtype=SUBTYPES)
+        curated_tsvs=expand(
+            "results/curated_library/{subtype}_selected_haplotypes.tsv",
+            subtype=SUBTYPES,
+        ),
     output:
-        tsv="results/aggregated_library_strains/library_strains.tsv"
-    params:
-        subtypes=SUBTYPES
+        tsv="results/aggregated_library_strains/library_strains.tsv",
     log:
-        "results/aggregated_library_strains/log.txt"
+        "results/aggregated_library_strains/log.txt",
     conda:
         "environment.yml"
+    params:
+        subtypes=SUBTYPES,
     script:
         "scripts/aggregate_library_strains.py"

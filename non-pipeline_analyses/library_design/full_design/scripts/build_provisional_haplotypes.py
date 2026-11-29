@@ -306,7 +306,7 @@ def main():
     by_haplotype, backbones = read_vcm(args.vcm_tsv)
     print(f"Read {len(by_haplotype)} haplotypes from {args.vcm_tsv}")
     print(
-        f"Backbones: "
+        "Backbones: "
         + ", ".join(
             f"{clade} ({row['representative_strain']}, count {row['count']})"
             for clade, row in sorted(backbones.items())
@@ -354,7 +354,7 @@ def main():
             f"an observed representative sequence in the VCM TSV and so are not "
             f"provisional:\n"
             + "\n".join(lines)
-            + f"\nList these in a selection file (e.g. data/turners_*.txt) instead."
+            + "\nList these in a selection file (e.g. data/turners_*.txt) instead."
         )
 
     rows = []

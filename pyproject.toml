@@ -31,4 +31,11 @@ ignore = [
     # invalid configuration raises `ValueError` like the other validation in the scripts,
     # rather than `TypeError` when what is invalid happens to be a type
     "TRY004",
+    # the scripts pass lambdas that close over a loop variable to `pandas` `.apply`,
+    # which calls them before the next iteration rebinds it, so the late binding this
+    # warns about cannot happen
+    "B023",
+    # a script that wraps a failure in a `ValueError` naming the row that caused it
+    # catches `Exception` to do so, and re-raises rather than swallowing it
+    "BLE001",
 ]
