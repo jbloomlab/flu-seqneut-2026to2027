@@ -1,0 +1,83 @@
+# Configuration for the top-level analysis of the 2026-2027 seqneut library.
+#
+# The library has been designed but not yet assayed, so this configuration covers only
+# the protein trees of the designed library (see `rules/trees.smk`). The trees display
+# no titers; the `titers` key of each tree is null, which `nextstrain-prot-titers-tree`
+# supports, and the titer-dependent keys are added once there is titer data to show.
+#
+# See the equivalent file in flu-seqneut-2026 for a worked example of every option,
+# including the titer configuration this one leaves out.
+#
+# This file is templated with YTE (https://yte-template-engine.github.io), which
+# `snakemake` applies when reading it: a `?`-prefixed value is a Python expression, and
+# `?for` generates one entry per iteration. The marker below turns that on.
+
+__use_yte__: true
+
+__variables__:
+  subtypes: [H3N2, H1N1]  # subtypes of strains; emitted as `subtypes` below
+  repo_url: https://github.com/jbloomlab/flu-seqneut-2026to2027  # this project's GitHub repository
+
+subtypes: ?subtypes
+
+# `strain_type` given to the strains of this season's library, following the naming of
+# the earlier libraries (`circulating_2025`, `circulating_2025to2026`,
+# `circulating_2026`). Written into the viral-library CSV by
+# `scripts/build_viral_library.py`.
+circulating_strain_type: circulating_2026to2027
+
+# The designed viral library, built from the construct order's final library by
+# `rule build_viral_library`. There is no "actual" library yet: that records the library
+# as sequenced after the plasmids are made, and the order has not been submitted.
+viral_libraries:
+  designed: data/viral_libraries/flu-seqneut-2026to2027-barcode-to-strain-designed.csv
+
+# Which of `viral_libraries` the trees are built from.
+nextstrain-prot-titers-tree_viral_library: designed
+
+# The construct order's final library, from which the designed viral library above is
+# built by `data/viral_libraries/build-designed-library-csv.py`.
+final_library: non-pipeline_analyses/library_design/construct_order/results/final_library/final_library.csv
+
+# Designed viral-library CSVs of earlier libraries, used only to fill in a collection
+# date missing from the construct order's final library. A date is taken from one of
+# these only when the HA ectodomain protein sequence is identical, so the row is known
+# to be the same construct. Listed in the order they are consulted.
+prior_viral_libraries:
+  - data/viral_libraries/flu-seqneut-2026-barcode-to-strain-designed.csv
+
+# Residues prepended to each subtype's ectodomain sequences to align them with the
+# outgroup and the site-numbering map. The H1N1 constructs begin three residues into the
+# ectodomain, so those three are added back.
+nextstrain-prot-titers-tree_prefix_alignment:
+  H3N2: ""  # constructs start at ectodomain residue 1
+  H1N1: DTL  # constructs miss the first three ectodomain residues
+
+# One tree per subtype. Keys are passed through to `nextstrain-prot-titers-tree`, whose
+# README documents them.
+nextstrain-prot-titers-tree_config:
+  ?for subtype in subtypes:
+    ?subtype:
+      alignment: ?f"results/nextstrain-prot-titers-tree/{subtype}/alignment.fa"  # built by pipeline
+      metadata: ?f"results/nextstrain-prot-titers-tree/{subtype}/metadata.tsv"  # built by pipeline
+      outgroup: ?f"data/nextstrain-prot-titers-tree_data/{subtype}_outgroup.fa"
+      site_numbering_map: ?f"data/nextstrain-prot-titers-tree_data/{subtype}_site_numbering_map.tsv"
+      results_subdir: ?f"results/nextstrain-prot-titers-tree/{subtype}/pipeline_results"
+      auspice_json: ?f"auspice/flu-seqneut-2026to2027_{subtype}.json"
+      # No titers yet, so no measurements panel and no titer colorings. Set both this
+      # and `color_by_metadata_file` once there is titer data.
+      titers: null
+      color_by_metadata_file: null
+      metadata_columns:
+        - derived_haplotype
+      color_by_metadata:
+        strain_type: {}
+        subclade: {}
+      display_defaults:
+        color_by: strain_type
+        distance_measure: div
+        branch_label: aa
+        tip_label: derived_haplotype
+      addtl_export_args:
+        title: ?f"HAs in the 2026-2027 seqneut library ({subtype})"
+        build-url: ?repo_url
