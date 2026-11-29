@@ -2,19 +2,17 @@
 write_genbank.py
 
 Generate plasmid maps for all the plasmids specified in the log CSV file. Intended to be run after
-the generate_constructs.py script as part of a Snakemake pipeline. This is specific to cloning into 
-the pHW2000 backbone (Bloom lab plasmid #5764). 
+the generate_constructs.py script as part of a Snakemake pipeline. This is specific to cloning into
+the pHW2000 backbone (Bloom lab plasmid #5764).
 
-Usage:
-    python write_genbank.py \
-        --log-csv  results/plasmid_log/2026-05-12_H3-testset.csv \
-        --outdir   results/genbank/2026-05-12_H3-testset
-
+Run by the `write_genbank` rule via snakemake's `script:` directive, taking the log CSV from
+`input.log_csv`, the output directory from `output.outdir`, and the order date from
+`wildcards.date`.
 """
 
-import argparse
 import csv
 import logging
+import sys
 import warnings
 from pathlib import Path
 
@@ -25,7 +23,6 @@ from Bio.SeqRecord import SeqRecord
 
 warnings.simplefilter("ignore", BiopythonWarning)
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -56,18 +53,19 @@ WSN_RECODED_CT = "ggctccctacaatgtcggatttgtatttaatag"
 #   [1693:2554] bla (ampR)
 #   [2554:2680] gap (trailing backbone)
 _BD = BACKBONE_DOWNSTREAM
-ILLUMINA_READ1       = _BD[0:33]
+ILLUMINA_READ1 = _BD[0:33]
 WSN_PACKAGING_SIGNAL = _BD[42:147]
-NCR_5PRIME           = _BD[147:192]
-U13                  = _BD[180:192]
-HUMAN_POL1_PROMOTER  = _BD[192:404]
-ABGH                 = _BD[429:661]
-ORI                  = _BD[883:1444]
-BLA                  = _BD[1693:2554]
+NCR_5PRIME = _BD[147:192]
+U13 = _BD[180:192]
+HUMAN_POL1_PROMOTER = _BD[192:404]
+ABGH = _BD[429:661]
+ORI = _BD[883:1444]
+BLA = _BD[1693:2554]
 
 # ---------------------------------------------------------------------------
 # Input reading
 # ---------------------------------------------------------------------------
+
 
 def read_log_csv(log_csv: str) -> list[dict]:
     """Read the log CSV and return a list of rows as dicts."""
@@ -77,9 +75,11 @@ def read_log_csv(log_csv: str) -> list[dict]:
     log.info(f"Read {len(rows)} rows from {log_csv}.")
     return rows
 
+
 # ---------------------------------------------------------------------------
 # GenBank record construction
 # ---------------------------------------------------------------------------
+
 
 def build_genbank_record(row: dict, date: str) -> SeqRecord:
     """
@@ -96,13 +96,30 @@ def build_genbank_record(row: dict, date: str) -> SeqRecord:
     contributor = row["contributor"]
 
     if subtype not in {"H3N2", "H1N1"}:
-        raise ValueError(f"Unsupported subtype '{subtype}' for strain '{strain}'. Expected 'H3N2' or 'H1N1'.")
+        raise ValueError(
+            f"Unsupported subtype '{subtype}' for strain '{strain}'. Expected 'H3N2' or 'H1N1'."
+        )
 
     # Build full plasmid sequence
     if subtype == "H3N2":
-        plasmid_sequence = BACKBONE_UPSTREAM + WSN_UPSTREAM_H3 + ectodomain + CONSENSUS_H3_ENDODOMAIN + WSN_RECODED_CT + barcode + BACKBONE_DOWNSTREAM
+        plasmid_sequence = (
+            BACKBONE_UPSTREAM
+            + WSN_UPSTREAM_H3
+            + ectodomain
+            + CONSENSUS_H3_ENDODOMAIN
+            + WSN_RECODED_CT
+            + barcode
+            + BACKBONE_DOWNSTREAM
+        )
     else:
-        plasmid_sequence = BACKBONE_UPSTREAM + WSN_UPSTREAM_H1 + ectodomain + WSN_ENDODOMAIN + barcode + BACKBONE_DOWNSTREAM
+        plasmid_sequence = (
+            BACKBONE_UPSTREAM
+            + WSN_UPSTREAM_H1
+            + ectodomain
+            + WSN_ENDODOMAIN
+            + barcode
+            + BACKBONE_DOWNSTREAM
+        )
 
     definition = (
         f"This pHW plasmid contains the HA ectodomain sequence for a {subtype} variant {strain}. "
@@ -115,28 +132,62 @@ def build_genbank_record(row: dict, date: str) -> SeqRecord:
     )
 
     # Build features
-    f1 = SeqFeature(FeatureLocation(14, 360, +1),   type="misc_feature", qualifiers={"label": "pCMV", "note": "HCMV-promoter-NdeI deletion"})
-    f2 = SeqFeature(FeatureLocation(438, 473, +1),  type="misc_feature", qualifiers={"label": "tI", "note": "terminator for pol1"})
-    f3 = SeqFeature(FeatureLocation(473, 505, +1),  type="misc_feature", qualifiers={"label": "3' NCR"})
-    f4 = SeqFeature(FeatureLocation(473, 485, +1),  type="misc_feature", qualifiers={"label": "U12"})
+    f1 = SeqFeature(
+        FeatureLocation(14, 360, +1),
+        type="misc_feature",
+        qualifiers={"label": "pCMV", "note": "HCMV-promoter-NdeI deletion"},
+    )
+    f2 = SeqFeature(
+        FeatureLocation(438, 473, +1),
+        type="misc_feature",
+        qualifiers={"label": "tI", "note": "terminator for pol1"},
+    )
+    f3 = SeqFeature(
+        FeatureLocation(473, 505, +1),
+        type="misc_feature",
+        qualifiers={"label": "3' NCR"},
+    )
+    f4 = SeqFeature(
+        FeatureLocation(473, 485, +1), type="misc_feature", qualifiers={"label": "U12"}
+    )
 
     f5_start = 505
     if subtype == "H3N2":
         f5_end = f5_start + 57
-        f5 = SeqFeature(FeatureLocation(f5_start, f5_end, +1), type="misc_feature", qualifiers={"label": "WSN first 19 aa"})
+        f5 = SeqFeature(
+            FeatureLocation(f5_start, f5_end, +1),
+            type="misc_feature",
+            qualifiers={"label": "WSN first 19 aa"},
+        )
     else:
         f5_end = f5_start + 60
-        f5 = SeqFeature(FeatureLocation(f5_start, f5_end, +1), type="misc_feature", qualifiers={"label": "WSN first 20 aa"})
+        f5 = SeqFeature(
+            FeatureLocation(f5_start, f5_end, +1),
+            type="misc_feature",
+            qualifiers={"label": "WSN first 20 aa"},
+        )
 
     f6_end = f5_end + len(ectodomain)
-    f6 = SeqFeature(FeatureLocation(f5_end, f6_end, +1), type="misc_feature", qualifiers={"label": f"HA ectodomain from {strain}"})
+    f6 = SeqFeature(
+        FeatureLocation(f5_end, f6_end, +1),
+        type="misc_feature",
+        qualifiers={"label": f"HA ectodomain from {strain}"},
+    )
 
     if subtype == "H3N2":
         f7_end = f6_end + len(CONSENSUS_H3_ENDODOMAIN)
-        f7 = SeqFeature(FeatureLocation(f6_end, f7_end, +1), type="misc_feature", qualifiers={"label": "consensus H3 endodomain"})
+        f7 = SeqFeature(
+            FeatureLocation(f6_end, f7_end, +1),
+            type="misc_feature",
+            qualifiers={"label": "consensus H3 endodomain"},
+        )
     else:
         f7_end = f6_end + len(WSN_ENDODOMAIN)
-        f7 = SeqFeature(FeatureLocation(f6_end, f7_end, +1), type="misc_feature", qualifiers={"label": "WSN endodomain"})
+        f7 = SeqFeature(
+            FeatureLocation(f6_end, f7_end, +1),
+            type="misc_feature",
+            qualifiers={"label": "WSN endodomain"},
+        )
 
     # Build post-endodomain features using a running position cursor.
     # Backbone feature positions are verified against the named sequence constants
@@ -161,19 +212,22 @@ def build_genbank_record(row: dict, date: str) -> SeqRecord:
         _add("WSN recoded CT", len(WSN_RECODED_CT), +1)
     else:
         ct_start = f7_end - len(WSN_RECODED_CT)
-        downstream_features.append(SeqFeature(
-            FeatureLocation(ct_start, f7_end, +1),
-            type="misc_feature",
-            qualifiers={"label": "WSN recoded CT"},
-        ))
+        downstream_features.append(
+            SeqFeature(
+                FeatureLocation(ct_start, f7_end, +1),
+                type="misc_feature",
+                qualifiers={"label": "WSN recoded CT"},
+            )
+        )
 
     _add("barcode", len(barcode), +1)
 
     # pos is now at the start of BACKBONE_DOWNSTREAM; verify against the sequence
     bd_start = pos
-    assert plasmid_sequence[bd_start:bd_start + len(BACKBONE_DOWNSTREAM)] == BACKBONE_DOWNSTREAM, (
-        f"Backbone downstream not found at expected position {bd_start}"
-    )
+    assert (
+        plasmid_sequence[bd_start : bd_start + len(BACKBONE_DOWNSTREAM)]
+        == BACKBONE_DOWNSTREAM
+    ), f"Backbone downstream not found at expected position {bd_start}"
 
     # Downstream backbone features — positions relative to start of BACKBONE_DOWNSTREAM:
     #   [  0: 33] Illumina Read1         (+1)
@@ -193,14 +247,14 @@ def build_genbank_record(row: dict, date: str) -> SeqRecord:
         )
         downstream_features.append(feat)
 
-    _bd("Illumina Read1",      ILLUMINA_READ1,       +1)
+    _bd("Illumina Read1", ILLUMINA_READ1, +1)
     _bd("WSN packaging signal", WSN_PACKAGING_SIGNAL, +1)
-    _bd("5' NCR",              NCR_5PRIME,            -1)
-    _bd("U13",                 U13,                   -1)
-    _bd("Human PolI promoter", HUMAN_POL1_PROMOTER,   -1)
-    _bd("aBGH",                ABGH,                  +1, note="polyadenylation site")
-    _bd("ori",                 ORI,                   +1, note="colEI-origin of replication")
-    _bd("bla",                 BLA,                   +1, note="beta-lactamase (ampR)")
+    _bd("5' NCR", NCR_5PRIME, -1)
+    _bd("U13", U13, -1)
+    _bd("Human PolI promoter", HUMAN_POL1_PROMOTER, -1)
+    _bd("aBGH", ABGH, +1, note="polyadenylation site")
+    _bd("ori", ORI, +1, note="colEI-origin of replication")
+    _bd("bla", BLA, +1, note="beta-lactamase (ampR)")
 
     return SeqRecord(
         Seq(plasmid_sequence),
@@ -218,25 +272,22 @@ def build_genbank_record(row: dict, date: str) -> SeqRecord:
         },
     )
 
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
-def main():
-    parser = argparse.ArgumentParser(description="Write GenBank plasmid maps from a log CSV.")
-    parser.add_argument("--log-csv", required=True, help="Path to input log CSV.")
-    parser.add_argument("--outdir",  required=True, help="Output directory for .gb files.")
-    parser.add_argument("--date",    required=True, help="Order date, passed from Snakemake wildcard.")
-    args = parser.parse_args()
 
-    outdir = Path(args.outdir)
+def write_genbank_files(log_csv, outdir, date):
+    """Write one GenBank file per row of `log_csv` into `outdir`."""
+    outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
-    rows = read_log_csv(args.log_csv)
+    rows = read_log_csv(log_csv)
 
     for row in rows:
         filename = row["bloom_lab_plasmid_log_id"]
-        record = build_genbank_record(row, date=args.date)
+        record = build_genbank_record(row, date=date)
         with open(outdir / filename, "w") as f:
             SeqIO.write(record, f, "genbank")
 
@@ -244,4 +295,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.stdout = sys.stderr = open(snakemake.log[0], "w")
+    # configured after the redirect so handlers attach to the log file, not the
+    # original stderr that `basicConfig` would otherwise capture at import time
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    write_genbank_files(
+        log_csv=snakemake.input.log_csv,
+        outdir=snakemake.output.outdir,
+        date=snakemake.wildcards.date,
+    )

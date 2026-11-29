@@ -1,24 +1,16 @@
 """
 generate_constructs.py
 
-Processes new orders specified in a config.yaml file and generates the respective order CSV (for 
+Processes new orders specified in a config.yaml file and generates the respective order CSV (for
 upload to the GenScript ordering portal) and the plasmid log CSV for recording these new plasmids in
 the flu-seqneut-plasmid-log.
 
-Usage:
-    python generate_constructs.py \
-        --order               H3-testset \
-        --config              config.yaml \
-        --output-order-csv    results/orders/H3-testset.csv \
-        --output-log-csv      results/plasmid_log/2026-05-12_H3-testset.csv \
-        --output-excluded-csv results/excluded_from_order/2026-05-12_H3-testset_excluded.csv \
-        --prior-order-logs    results/plasmid_log/2026-01-01_earlier-order.csv
-
-Intended for use in a Snakemake pipeline (one invocation per order).
+Run by the `generate_constructs` rule via snakemake's `script:` directive, one invocation per
+order.
 
 Orders are cumulative: each one must avoid the barcodes and HA ectodomain sequences
-already consumed by the orders before it. Those predecessors are named explicitly via
-`--prior-order-logs`, which the Snakefile populates from its `prior_orders` input.
+already consumed by the orders before it. Those predecessors are named explicitly by
+the `prior_orders` input, which the Snakefile populates from the preceding orders.
 
 Do NOT discover them by globbing results/plasmid_log/ instead. That directory also holds
 the output of this invocation and of any earlier run under a different date, so a glob
@@ -27,17 +19,16 @@ nearly every strain as an "existing sequence". Taking the list from Snakemake ke
 re-run idempotent no matter what is left in results/.
 """
 
-import argparse
 import csv
 import logging
 import random
+import sys
 from pathlib import Path
 
 import yaml
 
 from Bio.Seq import Seq
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
 
 NUCLEOTIDES = list("ACGT")
@@ -49,6 +40,7 @@ MIN_HAMMING_DISTANCE = 3
 # Config loading
 # ---------------------------------------------------------------------------
 
+
 def load_config(config_path: str) -> dict:
     """Load and return the YAML config as a dict."""
     with open(config_path) as f:
@@ -58,6 +50,7 @@ def load_config(config_path: str) -> dict:
 # ---------------------------------------------------------------------------
 # Barcode loading
 # ---------------------------------------------------------------------------
+
 
 def _barcodes_from_csv(path: Path) -> set[str]:
     """Return all values in the 'barcode' column of a CSV file."""
@@ -75,7 +68,9 @@ def load_past_barcodes(barcode_files: list[str]) -> set[str]:
     barcodes = set()
     for path in barcode_files:
         barcodes |= _barcodes_from_csv(Path(path))
-    log.info(f"Loaded {len(barcodes)} unique past barcodes from {len(barcode_files)} file(s).")
+    log.info(
+        f"Loaded {len(barcodes)} unique past barcodes from {len(barcode_files)} file(s)."
+    )
     return barcodes
 
 
@@ -104,6 +99,7 @@ def load_prior_order_barcodes(prior_order_logs: list[str]) -> set[str]:
 # Protein sequence (duplicate-detection) loading
 # ---------------------------------------------------------------------------
 
+
 def _protein_seqs_from_csv(path: Path, id_column: str) -> dict[str, list[str]]:
     """
     Read a CSV with arbitrary columns and return a dict mapping
@@ -115,7 +111,10 @@ def _protein_seqs_from_csv(path: Path, id_column: str) -> dict[str, list[str]]:
     seq_to_ids: dict[str, list[str]] = {}
     with open(path, newline="") as f:
         reader = csv.DictReader(f)
-        if reader.fieldnames is None or "protein_sequence_HA_ectodomain" not in reader.fieldnames:
+        if (
+            reader.fieldnames is None
+            or "protein_sequence_HA_ectodomain" not in reader.fieldnames
+        ):
             raise ValueError(
                 f"{path}: required column 'protein_sequence_HA_ectodomain' not found "
                 f"(found: {reader.fieldnames})"
@@ -175,7 +174,9 @@ def load_past_protein_sequences(
         for path in prior_order_logs:
             _merge_seq_id_maps(
                 seq_to_ids,
-                _protein_seqs_from_csv(Path(path), id_column="bloom_lab_plasmid_log_id"),
+                _protein_seqs_from_csv(
+                    Path(path), id_column="bloom_lab_plasmid_log_id"
+                ),
             )
         log.info(
             f"Loaded protein sequences from {len(prior_order_logs)} prior order log(s); "
@@ -188,6 +189,7 @@ def load_past_protein_sequences(
 # ---------------------------------------------------------------------------
 # Annotation loading
 # ---------------------------------------------------------------------------
+
 
 def load_annotations(annotation_file: str) -> dict[str, dict]:
     """
@@ -205,13 +207,16 @@ def load_annotations(annotation_file: str) -> dict[str, dict]:
                     "vaccine_annotation": row["vaccine_annotation"],
                     "passage_history_annotation": row["passage_history_annotation"],
                 }
-    log.info(f"Loaded annotations for {len(annotations)} sequences from {annotation_file}.")
+    log.info(
+        f"Loaded annotations for {len(annotations)} sequences from {annotation_file}."
+    )
     return annotations
 
 
 # ---------------------------------------------------------------------------
 # Barcode generation
 # ---------------------------------------------------------------------------
+
 
 def _hamming_distance(a: str, b: str) -> int:
     """Return the Hamming distance between two equal-length strings."""
@@ -259,7 +264,9 @@ def generate_barcodes(n_barcodes: int, past_barcodes: set[str]) -> list[str]:
                 continue
             if _too_close_to_existing(barcode, past_barcodes):
                 continue
-            past_barcodes.add(barcode)  # claim immediately to avoid duplicates within this run
+            past_barcodes.add(
+                barcode
+            )  # claim immediately to avoid duplicates within this run
             barcodes.append(barcode)
             break
         else:
@@ -324,7 +331,7 @@ class PlateIndex:
         # Expected formats: 'plate14' or 'plate14-E9'
         if not start.startswith("plate"):
             raise ValueError(f"Plate index must start with 'plate': {start!r}")
-        rest = start[len("plate"):]
+        rest = start[len("plate") :]
         if "-" in rest:
             plate_str, well_str = rest.split("-", 1)
             well_idx = _parse_well(well_str)
@@ -362,6 +369,7 @@ def _is_plate_format(value) -> bool:
 # Filename generation
 # ---------------------------------------------------------------------------
 
+
 def build_plasmid_filename(idx, vector: str, strain: str, bc_idx: str) -> str:
     """
     Build the GenBank filename for a single construct.
@@ -379,6 +387,7 @@ def build_plasmid_filename(idx, vector: str, strain: str, bc_idx: str) -> str:
 # Input reading
 # ---------------------------------------------------------------------------
 
+
 def read_input_tsv(input_tsv: str) -> list[dict]:
     """Read the input TSV and return a list of rows as dicts."""
     with open(input_tsv, newline="") as f:
@@ -391,6 +400,7 @@ def read_input_tsv(input_tsv: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Sequence extraction
 # ---------------------------------------------------------------------------
+
 
 def extract_ectodomain(
     nt_sequence: str,
@@ -413,7 +423,9 @@ def extract_ectodomain(
     codon_to_use = special_start_codons.get(strain, start_codon)
     start_position = nt_sequence.find(codon_to_use)
     if start_position == -1:
-        raise ValueError(f"For {strain} - no start codon '{codon_to_use}' found in sequence")
+        raise ValueError(
+            f"For {strain} - no start codon '{codon_to_use}' found in sequence"
+        )
 
     insert_start = start_position + ectodomain_start
     insert_end = start_position + ectodomain_length
@@ -423,6 +435,7 @@ def extract_ectodomain(
 # ---------------------------------------------------------------------------
 # Per-row sequence preparation (shared by dedup filter and row building)
 # ---------------------------------------------------------------------------
+
 
 def prepare_input_row(
     row: dict,
@@ -504,6 +517,7 @@ def prepare_input_row(
 # Duplicate-sequence filtering
 # ---------------------------------------------------------------------------
 
+
 def filter_duplicate_sequences(
     prepared_rows: list[dict],
     past_protein_sequences: dict[str, list[str]],
@@ -546,16 +560,18 @@ def filter_duplicate_sequences(
                 f"Excluding {strain} ({subtype}, {accession}): protein sequence matches "
                 f"existing construct(s) [{matched_against}]."
             )
-            excluded.append({
-                "strain": strain,
-                "subtype": subtype,
-                "genbank_accession": accession,
-                "derived_haplotype": derived_haplotype,
-                "selection_file": selection_file,
-                "protein_sequence_HA_ectodomain": protein_seq,
-                "reason": "existing_sequence",
-                "matched_against": matched_against,
-            })
+            excluded.append(
+                {
+                    "strain": strain,
+                    "subtype": subtype,
+                    "genbank_accession": accession,
+                    "derived_haplotype": derived_haplotype,
+                    "selection_file": selection_file,
+                    "protein_sequence_HA_ectodomain": protein_seq,
+                    "reason": "existing_sequence",
+                    "matched_against": matched_against,
+                }
+            )
             continue
 
         if protein_seq in seen_this_order:
@@ -567,16 +583,18 @@ def filter_duplicate_sequences(
                 f"Excluding {strain} ({subtype}, {accession}): protein sequence duplicates "
                 f"earlier row in this order [{matched_against}]."
             )
-            excluded.append({
-                "strain": strain,
-                "subtype": subtype,
-                "genbank_accession": accession,
-                "derived_haplotype": derived_haplotype,
-                "selection_file": selection_file,
-                "protein_sequence_HA_ectodomain": protein_seq,
-                "reason": "intra_order_duplicate",
-                "matched_against": matched_against,
-            })
+            excluded.append(
+                {
+                    "strain": strain,
+                    "subtype": subtype,
+                    "genbank_accession": accession,
+                    "derived_haplotype": derived_haplotype,
+                    "selection_file": selection_file,
+                    "protein_sequence_HA_ectodomain": protein_seq,
+                    "reason": "intra_order_duplicate",
+                    "matched_against": matched_against,
+                }
+            )
             continue
 
         seen_this_order[protein_seq] = prepared
@@ -613,6 +631,7 @@ def write_excluded_csv(excluded: list[dict], output_path: Path) -> None:
 # Output writers
 # ---------------------------------------------------------------------------
 
+
 def resolve_barcode_counts(
     prepared_rows: list[dict],
     n_barcodes: int,
@@ -642,10 +661,7 @@ def resolve_barcode_counts(
         Barcode count per row, parallel to `prepared_rows`.
     """
     requested = list(dict.fromkeys(extra_barcode_haplotypes or []))
-    present = {
-        (row.get("derived_haplotype") or "").strip()
-        for row in prepared_rows
-    }
+    present = {(row.get("derived_haplotype") or "").strip() for row in prepared_rows}
     present.discard("")
 
     unmatched = [h for h in requested if h not in present]
@@ -755,7 +771,9 @@ def build_construct_rows(
         bc_cursor += barcode_counts[i]
         for bc_i, barcode in enumerate(strain_barcodes, start=1):
             shortname = f"{library}_{subtype}_{idx}_bc{bc_i}"
-            insert_sequence = upstream_seq + nt_sequence_HA_ectodomain + endodomain_seq + barcode
+            insert_sequence = (
+                upstream_seq + nt_sequence_HA_ectodomain + endodomain_seq + barcode
+            )
             if plate_iter is not None:
                 current_idx, plate_num, well_id = plate_iter.next_idx()
             else:
@@ -766,32 +784,38 @@ def build_construct_rows(
                 strain=strain,
                 bc_idx=f"bc{bc_i}",
             )
-            rows.append({
-                "contributor": config["contributor"],
-                "vector": config["vector"],
-                "shortname": shortname,
-                "insert_sequence": insert_sequence,
-                "strain": strain,
-                "subtype": subtype,
-                "barcode": barcode,
-                "nt_sequence_HA_ectodomain": nt_sequence_HA_ectodomain,
-                "protein_sequence_HA_ectodomain": protein_sequence_HA_ectodomain,
-                "genbank_accession": prepared["accession_w_aa_muts_added"],
-                "vaccine_annotation": annotations.get(protein_sequence_HA_ectodomain, {}).get("vaccine_annotation", ""),
-                "passage_history_annotation": annotations.get(protein_sequence_HA_ectodomain, {}).get("passage_history_annotation", ""),
-                "bloom_lab_plasmid_log_id": plasmid_filename,
-                "original_publication": "",
-                "subclade": "",
-                "derived_haplotype": derived_haplotype,
-                "library": library,
-                "equivalent_strains": "",
-                # collection_date is the latest_sequence date propagated from the
-                # curated selection TSV via the aggregated library_strains input.
-                # Absent for some haplotypes (e.g. older_* additions); "" in that case.
-                "collection_date": prepared.get("latest_sequence", "") or "",
-                "plate": plate_num,
-                "well": well_id,
-            })
+            rows.append(
+                {
+                    "contributor": config["contributor"],
+                    "vector": config["vector"],
+                    "shortname": shortname,
+                    "insert_sequence": insert_sequence,
+                    "strain": strain,
+                    "subtype": subtype,
+                    "barcode": barcode,
+                    "nt_sequence_HA_ectodomain": nt_sequence_HA_ectodomain,
+                    "protein_sequence_HA_ectodomain": protein_sequence_HA_ectodomain,
+                    "genbank_accession": prepared["accession_w_aa_muts_added"],
+                    "vaccine_annotation": annotations.get(
+                        protein_sequence_HA_ectodomain, {}
+                    ).get("vaccine_annotation", ""),
+                    "passage_history_annotation": annotations.get(
+                        protein_sequence_HA_ectodomain, {}
+                    ).get("passage_history_annotation", ""),
+                    "bloom_lab_plasmid_log_id": plasmid_filename,
+                    "original_publication": "",
+                    "subclade": "",
+                    "derived_haplotype": derived_haplotype,
+                    "library": library,
+                    "equivalent_strains": "",
+                    # collection_date is the latest_sequence date propagated from the
+                    # curated selection TSV via the aggregated library_strains input.
+                    # Absent for some haplotypes (e.g. older_* additions); "" in that case.
+                    "collection_date": prepared.get("latest_sequence", "") or "",
+                    "plate": plate_num,
+                    "well": well_id,
+                }
+            )
             if plate_iter is None:
                 plasmid_idx += 1
     return rows
@@ -803,7 +827,10 @@ def write_order_csv(rows: list[dict], output_path: Path) -> None:
     _write_csv(
         output_path,
         fieldnames=["shortname", "insert_sequence"],
-        rows=[{"shortname": row["shortname"], "insert_sequence": row["insert_sequence"]} for row in rows],
+        rows=[
+            {"shortname": row["shortname"], "insert_sequence": row["insert_sequence"]}
+            for row in rows
+        ],
     )
     log.info(f"Order CSV written: {output_path}")
 
@@ -830,11 +857,24 @@ def write_log_csv(rows: list[dict], output_path: Path) -> None:
     _write_csv(
         output_path,
         fieldnames=[
-            'contributor', 'vector', 'shortname', 'strain', 'subtype', 'barcode',
-            'nt_sequence_HA_ectodomain', 'protein_sequence_HA_ectodomain', 'genbank_accession',
-            'vaccine_annotation', 'passage_history_annotation', 'bloom_lab_plasmid_log_id',
-            'original_publication', 'subclade', 'derived_haplotype', 'library',
-            'equivalent_strains', 'collection_date',
+            "contributor",
+            "vector",
+            "shortname",
+            "strain",
+            "subtype",
+            "barcode",
+            "nt_sequence_HA_ectodomain",
+            "protein_sequence_HA_ectodomain",
+            "genbank_accession",
+            "vaccine_annotation",
+            "passage_history_annotation",
+            "bloom_lab_plasmid_log_id",
+            "original_publication",
+            "subclade",
+            "derived_haplotype",
+            "library",
+            "equivalent_strains",
+            "collection_date",
         ],
         rows=rows,
     )
@@ -844,6 +884,7 @@ def write_log_csv(rows: list[dict], output_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _translate(nt_sequence: str) -> str:
     """Translate a nucleotide sequence to amino acids using Biopython."""
@@ -870,29 +911,25 @@ def _write_csv(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def main():
-    parser = argparse.ArgumentParser(description="Generate CSVs for a single order.")
-    parser.add_argument("--order",               required=True, help="Order name.")
-    parser.add_argument("--config",              required=True, help="Path to YAML config file.")
-    parser.add_argument("--output-order-csv",    required=True, help="Output path for order CSV.")
-    parser.add_argument("--output-log-csv",      required=True, help="Output path for log CSV.")
-    parser.add_argument("--output-excluded-csv", required=True, help="Output path for excluded CSV.")
-    parser.add_argument(
-        "--prior-order-logs",
-        nargs="*",
-        default=[],
-        metavar="CSV",
-        help=(
-            "Plasmid-log CSVs of the orders preceding this one, whose barcodes and HA "
-            "ectodomain sequences this order must avoid. The Snakefile supplies these from "
-            "its `prior_orders` input; empty for the first order. Never pass a glob of "
-            "results/plasmid_log/ -- see the module docstring."
-        ),
-    )
-    args = parser.parse_args()
 
-    config = load_config(args.config)
-    order_config = config["orders"][args.order]
+def generate_constructs(
+    order,
+    config_path,
+    output_order_csv,
+    output_log_csv,
+    output_excluded_csv,
+    prior_order_logs,
+):
+    """
+    Generate the order, plasmid-log, and excluded CSVs for a single order.
+
+    `prior_order_logs` are the plasmid-log CSVs of the orders preceding this one, whose
+    barcodes and HA ectodomain sequences this order must avoid. The Snakefile supplies
+    these from its `prior_orders` input; it is empty for the first order. Never pass a
+    glob of results/plasmid_log/ -- see the module docstring.
+    """
+    config = load_config(config_path)
+    order_config = config["orders"][order]
 
     barcode_files = config["past_barcodes_to_avoid"]
     if isinstance(barcode_files, str):
@@ -902,13 +939,13 @@ def main():
     # Guard the invariant the --prior-order-logs design exists to protect: this order must
     # never treat its own output as a predecessor, or it would exclude its own strains as
     # already-existing sequences. Fail loudly rather than silently emptying the order.
-    prior_order_logs = list(args.prior_order_logs)
-    own_output = Path(args.output_log_csv).resolve()
+    prior_order_logs = list(prior_order_logs)
+    own_output = Path(output_log_csv).resolve()
     self_referential = [p for p in prior_order_logs if Path(p).resolve() == own_output]
     if self_referential:
         raise ValueError(
             f"--prior-order-logs contains this order's own output log "
-            f"({args.output_log_csv}). Prior orders are the ones *preceding* this order; "
+            f"({output_log_csv}). Prior orders are the ones *preceding* this order; "
             f"including its own output makes it exclude its own strains as existing "
             f"sequences."
         )
@@ -924,7 +961,9 @@ def main():
     protein_seq_files = config.get("past_protein_sequences_to_avoid", []) or []
     if isinstance(protein_seq_files, str):
         protein_seq_files = [protein_seq_files]
-    past_protein_sequences = load_past_protein_sequences(protein_seq_files, prior_order_logs)
+    past_protein_sequences = load_past_protein_sequences(
+        protein_seq_files, prior_order_logs
+    )
 
     input_rows = read_input_tsv(order_config["input_file"])
 
@@ -961,8 +1000,8 @@ def main():
 
     # Always write the excluded CSV, even when empty, so the artifact path
     # is predictable for downstream Snakemake rules / audit trails.
-    order_csv_path = Path(args.output_order_csv)
-    excluded_csv_path = Path(args.output_excluded_csv)
+    order_csv_path = Path(output_order_csv)
+    excluded_csv_path = Path(output_excluded_csv)
     write_excluded_csv(excluded_rows, excluded_csv_path)
 
     if not kept_rows:
@@ -979,10 +1018,14 @@ def main():
         past_barcodes=past_barcodes,
     )
 
-    annotations = load_annotations(config["annotation_file"]) if config.get("annotation_file") else {}
+    annotations = (
+        load_annotations(config["annotation_file"])
+        if config.get("annotation_file")
+        else {}
+    )
 
     rows = build_construct_rows(
-        order=args.order,
+        order=order,
         prepared_rows=kept_rows,
         barcodes=barcodes,
         barcode_counts=barcode_counts,
@@ -991,7 +1034,7 @@ def main():
     )
 
     write_order_csv(rows=rows, output_path=order_csv_path)
-    write_log_csv(rows=rows, output_path=Path(args.output_log_csv))
+    write_log_csv(rows=rows, output_path=Path(output_log_csv))
 
     if _is_plate_format(order_config["plasmid_start_idx"]):
         platemap_path = order_csv_path.with_name(
@@ -1003,4 +1046,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.stdout = sys.stderr = open(snakemake.log[0], "w")
+    # configured after the redirect so handlers attach to the log file, not the
+    # original stderr that `basicConfig` would otherwise capture at import time
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    generate_constructs(
+        order=snakemake.wildcards.order,
+        config_path=snakemake.input.config,
+        output_order_csv=snakemake.output.order_csv,
+        output_log_csv=snakemake.output.log_csv,
+        output_excluded_csv=snakemake.output.excluded_csv,
+        prior_order_logs=list(snakemake.input.prior_orders),
+    )

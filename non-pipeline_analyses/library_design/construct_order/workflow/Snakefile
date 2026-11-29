@@ -38,14 +38,10 @@ rule write_genbank:
         outdir=directory("results/genbank/{date}_{order}"),
     log:
         "logs/{date}_{order}_genbank.log",
-    shell:
-        """
-        python workflow/scripts/write_genbank.py \
-            --log-csv  {input.log_csv} \
-            --outdir   {output.outdir} \
-            --date     {wildcards.date} \
-        > {log} 2>&1
-        """
+    conda:
+        "../environment.yml"
+    script:
+        "scripts/write_genbank.py"
 
 
 rule generate_constructs:
@@ -69,17 +65,10 @@ rule generate_constructs:
         excluded_csv="results/excluded_from_order/{date}_{order}_excluded.csv"
     log:
         "logs/{date}_{order}.log",
-    shell:
-        """
-        python workflow/scripts/generate_constructs.py \
-            --order            {wildcards.order} \
-            --config           {input.config} \
-            --output-order-csv {output.order_csv} \
-            --output-log-csv   {output.log_csv} \
-            --output-excluded-csv {output.excluded_csv} \
-            --prior-order-logs {input.prior_orders} \
-        > {log} 2>&1
-        """
+    conda:
+        "../environment.yml"
+    script:
+        "scripts/generate_constructs.py"
 
 
 rule aggregate_final_library:
@@ -104,12 +93,7 @@ rule aggregate_final_library:
         "results/final_library/final_library.csv"
     log:
         "logs/aggregate_final_library.log"
-    shell:
-        """
-        python workflow/scripts/aggregate_final_library.py \
-            --config {input.config} \
-            --plasmid-log-csv {input.log_csvs} \
-            --excluded-csv {input.excluded_csvs} \
-            --input-tsv {input.input_tsvs} \
-            --output {output} > {log} 2>&1
-        """
+    conda:
+        "../environment.yml"
+    script:
+        "scripts/aggregate_final_library.py"

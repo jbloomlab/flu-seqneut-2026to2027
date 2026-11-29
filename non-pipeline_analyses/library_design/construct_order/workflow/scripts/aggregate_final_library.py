@@ -18,28 +18,19 @@ with reason='existing_sequence', the first up-to-2 IDs from `matched_against`
 are looked up in the past-sequences file(s) and emitted as final-library rows.
 Intra-order duplicates are skipped.
 
-Usage:
-    python aggregate_final_library.py \\
-        --config           config.yaml \\
-        --plasmid-log-csv  results/plasmid_log/2026-05-12_H3-testset.csv \\
-                           results/plasmid_log/2026-05-12_H1-testset.csv \\
-        --excluded-csv     results/excluded_from_order/2026-05-12_H3-testset_excluded.csv \\
-                           results/excluded_from_order/2026-05-12_H1-testset_excluded.csv \\
-        --input-tsv        data/input/H3-testset.tsv \\
-                           data/input/H1-testset.tsv \\
-        --output           results/final_library/final_library.csv
+Run by the `aggregate_final_library` rule via snakemake's `script:` directive, once for all
+orders.
 """
 
-import argparse
 import csv
 import datetime
 import logging
 import re
+import sys
 from pathlib import Path
 
 import yaml
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
 
 # Final-library output column order. Mirrors the plasmid-log schema, with
@@ -898,48 +889,29 @@ def write_haplotypes_by_subtype(rows: list[dict], output_dir: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Aggregate per-order plasmid-log and excluded CSVs into a "
-        "single final-library CSV."
-    )
-    parser.add_argument("--config", required=True, help="Path to YAML config file.")
-    parser.add_argument(
-        "--plasmid-log-csv",
-        nargs="+",
-        required=True,
-        help="One or more per-order plasmid-log CSVs.",
-    )
-    parser.add_argument(
-        "--excluded-csv",
-        nargs="+",
-        required=True,
-        help="One or more per-order excluded CSVs.",
-    )
-    parser.add_argument(
-        "--input-tsv",
-        nargs="+",
-        required=True,
-        help="One or more per-order input TSVs (source of selection_file).",
-    )
-    parser.add_argument(
-        "--output",
-        required=True,
-        help="Output path for the aggregated final-library CSV.",
-    )
-    args = parser.parse_args()
+def aggregate_final_library(
+    config_path,
+    plasmid_log_csvs,
+    excluded_csvs,
+    input_tsvs,
+    output,
+):
+    """
+    Aggregate per-order plasmid-log and excluded CSVs into a single final-library CSV.
 
-    config = load_config(args.config)
+    `input_tsvs` are the per-order input TSVs that `selection_file` is sourced from.
+    """
+    config = load_config(config_path)
 
     past_files = config.get("past_protein_sequences_to_avoid", []) or []
     if isinstance(past_files, str):
         past_files = [past_files]
     past_lookup = build_past_sequences_lookup(past_files)
 
-    selection_lookup, strain_only_lookup = build_selection_file_lookup(args.input_tsv)
+    selection_lookup, strain_only_lookup = build_selection_file_lookup(input_tsvs)
 
-    plasmid_log_rows = read_plasmid_log_csvs(args.plasmid_log_csv)
-    excluded_rows_in = read_excluded_csvs(args.excluded_csv)
+    plasmid_log_rows = read_plasmid_log_csvs(plasmid_log_csvs)
+    excluded_rows_in = read_excluded_csvs(excluded_csvs)
 
     # Load vaccine annotations up front: besides overriding annotation columns
     # later, they disambiguate which construct group represents a shared HA in
@@ -995,7 +967,7 @@ def main():
             final_rows, load_collection_date_references(reference_files)
         )
 
-    output_path = Path(args.output)
+    output_path = Path(output)
     write_final_library_csv(final_rows, output_path)
     write_haplotypes_by_subtype(final_rows, output_path.parent)
     log_library_summary(final_rows)
@@ -1003,4 +975,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.stdout = sys.stderr = open(snakemake.log[0], "w")
+    # configured after the redirect so handlers attach to the log file, not the
+    # original stderr that `basicConfig` would otherwise capture at import time
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    aggregate_final_library(
+        config_path=snakemake.input.config,
+        plasmid_log_csvs=list(snakemake.input.log_csvs),
+        excluded_csvs=list(snakemake.input.excluded_csvs),
+        input_tsvs=list(snakemake.input.input_tsvs),
+        output=snakemake.output[0],
+    )
