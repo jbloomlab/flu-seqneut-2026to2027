@@ -1,9 +1,9 @@
 
 ############################### Configure insert design ############################################
-# TEMPLATE for the 2026-2027 season. The insert-design parameters below are
-# properties of Bloom lab vector 5764 and carry over unchanged; the file paths
-# and the `orders` section need to be filled in for this season. See the
-# equivalent file in flu-seqneut-2026 for a worked example.
+# Configuration for the construct order, 2026-2027 season. The insert-design
+# parameters below are properties of Bloom lab vector 5764 and carry over
+# unchanged between seasons. See the equivalent file in flu-seqneut-2026 for a
+# worked example of every option.
 
 start_codon: "ATGAAG"
 special_start_codons: null
