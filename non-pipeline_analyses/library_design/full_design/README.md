@@ -82,8 +82,9 @@ sequences are not in GenBank: set `freeze_genbank_match: false`, run, copy each 
 
 ## Submodules
 
-Two submodules are needed by this pipeline and are added at the top level of the repository, not
-here:
+Two submodules are needed by this pipeline and are added in this directory. Clone the repository
+with `--recurse-submodules`, or run `git submodule update --init --recursive`, or they will be
+empty:
 
 * [match_prot_to_genbank_nt](https://github.com/jbloom/match_prot_to_genbank_nt/) — matches protein
   sequences to the closest GenBank nucleotide sequence
