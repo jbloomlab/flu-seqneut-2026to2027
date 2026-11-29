@@ -39,55 +39,58 @@ def parse_gff(gff_path):
     features = []
     feature_proteins = set()
 
-    with open(gff_path, 'r') as f:
+    with open(gff_path, "r") as f:
         for line in f:
             # Skip comments and empty lines
-            if line.startswith('#') or not line.strip():
+            if line.startswith("#") or not line.strip():
                 continue
 
             # GFF format: seqname, source, feature, start, end, score, strand, frame, attribute
-            fields = line.strip().split('\t')
+            fields = line.strip().split("\t")
             if len(fields) < 9:
                 continue
 
             feature_type = fields[2]
             start_nt = int(fields[3])  # Nucleotide start (1-indexed)
-            end_nt = int(fields[4])    # Nucleotide end (1-indexed)
+            end_nt = int(fields[4])  # Nucleotide end (1-indexed)
             attributes = fields[8]
 
             # Parse attributes to get gene/product name
             attr_dict = {}
-            for attr in attributes.split(';'):
-                if '=' in attr:
-                    key, value = attr.split('=', 1)
+            for attr in attributes.split(";"):
+                if "=" in attr:
+                    key, value = attr.split("=", 1)
                     # Strip whitespace and quotes from value
                     value = value.strip().strip('"').strip("'")
                     attr_dict[key.strip()] = value
 
             # Extract protein name (gene_name, gene, or product)
-            protein = attr_dict.get('gene_name', attr_dict.get('gene', attr_dict.get('product', feature_type)))
+            protein = attr_dict.get(
+                "gene_name",
+                attr_dict.get("gene", attr_dict.get("product", feature_type)),
+            )
 
             if protein in feature_proteins:
-                raise ValueError(f"Duplicate protein '{protein}' in GFF file '{gff_path}'")
+                raise ValueError(
+                    f"Duplicate protein '{protein}' in GFF file '{gff_path}'"
+                )
             feature_proteins.add(protein)
 
-            features.append({
-                'protein': protein,
-                'start_nt': start_nt,
-                'end_nt': end_nt
-            })
+            features.append(
+                {"protein": protein, "start_nt": start_nt, "end_nt": end_nt}
+            )
 
     # Sort features by start position to ensure consistent sequential numbering
-    features.sort(key=lambda x: x['start_nt'])
+    features.sort(key=lambda x: x["start_nt"])
 
     # Second pass: create amino acid mappings
     annotations = []
     current_sequential_site = 1
 
     for feature in features:
-        protein = feature['protein']
-        start_nt = feature['start_nt']
-        end_nt = feature['end_nt']
+        protein = feature["protein"]
+        start_nt = feature["start_nt"]
+        end_nt = feature["end_nt"]
 
         # Convert nucleotide range to amino acids
         # Each amino acid is 3 nucleotides (a codon)
@@ -103,18 +106,20 @@ def parse_gff(gff_path):
 
         # Create entry for each amino acid in this feature
         for protein_site in range(1, num_amino_acids + 1):
-            annotations.append({
-                'sequential_site': current_sequential_site,
-                'protein': protein,
-                'protein_site': protein_site
-            })
+            annotations.append(
+                {
+                    "sequential_site": current_sequential_site,
+                    "protein": protein,
+                    "protein_site": protein_site,
+                }
+            )
             current_sequential_site += 1
 
     df = pd.DataFrame(annotations)
 
     if len(df) > 0:
         # Check for duplicate sequential_site values (overlapping features)
-        duplicates = df[df.duplicated(subset='sequential_site', keep=False)]
+        duplicates = df[df.duplicated(subset="sequential_site", keep=False)]
         if len(duplicates) > 0:
             raise ValueError(
                 f"Found overlapping features in GFF file!\n"
@@ -123,10 +128,10 @@ def parse_gff(gff_path):
                 f"Total duplicates: {len(duplicates)}"
             )
 
-        df = df.sort_values('sequential_site').reset_index(drop=True)
+        df = df.sort_values("sequential_site").reset_index(drop=True)
 
         # Check that sequential sites are continuous from 1 to N
-        sequential_sites = set(df['sequential_site'])
+        sequential_sites = set(df["sequential_site"])
         expected_sites = set(range(1, len(df) + 1))
 
         if sequential_sites != expected_sites:
@@ -138,7 +143,9 @@ def parse_gff(gff_path):
             if extra:
                 error_msg += f"  Sites outside expected range: {sorted(extra)[:20]}\n"
             error_msg += f"  Expected range: 1 to {len(df)}\n"
-            error_msg += f"  Actual range: {min(sequential_sites)} to {max(sequential_sites)}"
+            error_msg += (
+                f"  Actual range: {min(sequential_sites)} to {max(sequential_sites)}"
+            )
             raise ValueError(error_msg)
 
     return df
@@ -158,16 +165,18 @@ def parse_epitope_json(json_path):
     list of tuples
         List of (protein, protein_site) tuples for epitope sites
     """
-    with open(json_path, 'r') as f:
+    with open(json_path, "r") as f:
         data = json.load(f)
 
     epitope_sites = []
 
     # Expected structure: {"map": {"HA1": {"145": 1, "155": 1, ...}}}
-    if 'map' not in data:
-        raise ValueError(f"Epitope JSON {json_path} missing 'map' key. Found keys: {list(data.keys())}")
+    if "map" not in data:
+        raise ValueError(
+            f"Epitope JSON {json_path} missing 'map' key. Found keys: {list(data.keys())}"
+        )
 
-    for protein, positions in data['map'].items():
+    for protein, positions in data["map"].items():
         if not isinstance(positions, dict):
             raise ValueError(
                 f"Expected positions to be a dict for protein {protein}, got {type(positions)}"
@@ -209,8 +218,8 @@ def create_site_annotations(gff_path, epitope_json_paths, output_path, subtype):
     # Filter to HA1 and HA2 only, excluding other features such as SigPep,
     # then re-number sequential sites from 1 within this subset so positions
     # map correctly into the combined HA1+HA2 sequence used downstream
-    df = df[df['protein'].isin(['HA1', 'HA2'])].reset_index(drop=True)
-    df['sequential_site'] = range(1, len(df) + 1)
+    df = df[df["protein"].isin(["HA1", "HA2"])].reset_index(drop=True)
+    df["sequential_site"] = range(1, len(df) + 1)
 
     if len(df) == 0:
         raise ValueError(
@@ -219,8 +228,10 @@ def create_site_annotations(gff_path, epitope_json_paths, output_path, subtype):
         )
 
     print(f"  Retained {len(df)} positions after filtering to HA1 + HA2")
-    for protein, group in df.groupby('protein'):
-        print(f"    {protein}: {len(group)} sites (sequential {group['sequential_site'].min()}-{group['sequential_site'].max()})")
+    for protein, group in df.groupby("protein"):
+        print(
+            f"    {protein}: {len(group)} sites (sequential {group['sequential_site'].min()}-{group['sequential_site'].max()})"
+        )
 
     # Parse each epitope JSON and add as column.
     # Epitope sites are matched against all proteins present in the GFF —
@@ -232,19 +243,21 @@ def create_site_annotations(gff_path, epitope_json_paths, output_path, subtype):
 
         # Strip subtype prefix if present (e.g., "H3N2_Wolf" -> "Wolf")
         if epitope_name.startswith(f"{subtype}_"):
-            epitope_name = epitope_name[len(subtype) + 1:]  # +1 for the underscore
+            epitope_name = epitope_name[len(subtype) + 1 :]  # +1 for the underscore
 
         column_name = f"{epitope_name}_epitope"
 
         print(f"Parsing epitope file: {epitope_json_path}")
         epitope_sites = parse_epitope_json(epitope_json_path)
-        print(f"  Found {len(epitope_sites)} epitope sites (protein, protein_site pairs)")
+        print(
+            f"  Found {len(epitope_sites)} epitope sites (protein, protein_site pairs)"
+        )
 
         # Create a set of (protein, protein_site) tuples for matching
         epitope_set = set(epitope_sites)
 
         # Check that all epitope sites are found in the GFF data
-        df_sites = set(zip(df['protein'], df['protein_site']))
+        df_sites = set(zip(df["protein"], df["protein_site"]))
         missing_sites = epitope_set - df_sites
         if missing_sites:
             raise ValueError(
@@ -255,28 +268,30 @@ def create_site_annotations(gff_path, epitope_json_paths, output_path, subtype):
 
         # Add column indicating if (protein, protein_site) is in epitope
         df[column_name] = df.apply(
-            lambda row: 1 if (row['protein'], row['protein_site']) in epitope_set else 0,
-            axis=1
+            lambda row: (
+                1 if (row["protein"], row["protein_site"]) in epitope_set else 0
+            ),
+            axis=1,
         )
 
         n_matched = df[column_name].sum()
-        n_ha1 = df[df['protein'] == 'HA1'][column_name].sum()
-        n_ha2 = df[df['protein'] == 'HA2'][column_name].sum()
+        n_ha1 = df[df["protein"] == "HA1"][column_name].sum()
+        n_ha2 = df[df["protein"] == "HA2"][column_name].sum()
         print(f"  Matched {n_matched} sites (HA1: {n_ha1}, HA2: {n_ha2})")
 
     # Write output
-    df.to_csv(output_path, sep='\t', index=False)
+    df.to_csv(output_path, sep="\t", index=False)
     print(f"\nWrote site annotations to: {output_path}")
     print(f"Columns: {df.columns.tolist()}")
     print(f"Shape: {df.shape}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # Snakemake provides these variables
     sys.stdout = sys.stderr = open(snakemake.log[0], "w")
     create_site_annotations(
         gff_path=snakemake.input.gff,
         epitope_json_paths=snakemake.input.epitope_jsons,
         output_path=snakemake.output.tsv,
-        subtype=snakemake.wildcards.subtype
+        subtype=snakemake.wildcards.subtype,
     )

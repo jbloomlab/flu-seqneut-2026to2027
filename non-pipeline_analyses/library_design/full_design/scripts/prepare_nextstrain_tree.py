@@ -47,7 +47,9 @@ def create_date_column(df):
         df["date"] = pd.to_datetime(df["latest_sequence"]).apply(
             lambda x: x.year + (x.dayofyear - 1) / 365.25
         )
-        print(f"Created dates from 'latest_sequence' column (range: {df['date'].min():.2f} - {df['date'].max():.2f})")
+        print(
+            f"Created dates from 'latest_sequence' column (range: {df['date'].min():.2f} - {df['date'].max():.2f})"
+        )
     else:
         df["date"] = 2025.12
         print("No 'latest_sequence' column found, using default date of 2025.12")
@@ -125,17 +127,19 @@ def extract_ha1_ha2_region(fasta_path, ha1_start, ha1_end, ha2_start, ha2_end, s
     """
     offsets = {"H1N1": 6, "H3N2": 5}
     if subtype not in offsets:
-        raise ValueError(f"Unknown subtype '{subtype}', expected one of {list(offsets)}")
+        raise ValueError(
+            f"Unknown subtype '{subtype}', expected one of {list(offsets)}"
+        )
     offset = offsets[subtype]
 
     header, full_sequence = read_fasta(fasta_path)
 
     # Convert GFF nucleotide coords to 0-indexed amino acid positions
     ha1_aa_start = (ha1_start - 1) // 3 - offset
-    ha1_aa_end   = ha1_end // 3 - offset
+    ha1_aa_end = ha1_end // 3 - offset
 
     ha2_aa_start = (ha2_start - 1) // 3 - offset
-    ha2_aa_end   = ha2_end // 3 - offset
+    ha2_aa_end = ha2_end // 3 - offset
 
     ha1_sequence = full_sequence[ha1_aa_start:ha1_aa_end]
     ha2_sequence = full_sequence[ha2_aa_start:ha2_aa_end]
@@ -159,16 +163,22 @@ def main(snakemake):
     print(f"Reading selected haplotypes from {snakemake.input.selected}")
     selected_df = pd.read_csv(snakemake.input.selected, sep="\t")
     if not selected_df["selected_haplotype"].all():
-        raise ValueError(f"Selected haplotypes file '{snakemake.input.selected}' contains rows with selected_haplotype=False")
+        raise ValueError(
+            f"Selected haplotypes file '{snakemake.input.selected}' contains rows with selected_haplotype=False"
+        )
 
     print(f"Reading nonselected haplotypes from {snakemake.input.nonselected}")
     nonselected_df = pd.read_csv(snakemake.input.nonselected, sep="\t")
     if nonselected_df["selected_haplotype"].any():
-        raise ValueError(f"Nonselected haplotypes file '{snakemake.input.nonselected}' contains rows with selected_haplotype=True")
+        raise ValueError(
+            f"Nonselected haplotypes file '{snakemake.input.nonselected}' contains rows with selected_haplotype=True"
+        )
 
     # Combine dataframes
     combined_df = pd.concat([selected_df, nonselected_df], ignore_index=True)
-    print(f"Combined {len(selected_df)} selected + {len(nonselected_df)} nonselected = {len(combined_df)} total haplotypes")
+    print(
+        f"Combined {len(selected_df)} selected + {len(nonselected_df)} nonselected = {len(combined_df)} total haplotypes"
+    )
 
     # Validate combined HA1+HA2 sequences
     validate_sequences(combined_df)
@@ -202,27 +212,35 @@ def main(snakemake):
     print(f"Wrote alignment to {alignment_path}")
 
     # Write metadata TSV
-    metadata_cols = ["representative_strain"] + ["date"] + list(color_by_metadata.keys())
+    metadata_cols = (
+        ["representative_strain"] + ["date"] + list(color_by_metadata.keys())
+    )
     metadata_df = combined_df[metadata_cols].copy()
     metadata_df.rename(columns={"representative_strain": "strain"}, inplace=True)
 
     metadata_path = Path(snakemake.output.metadata)
     metadata_df.to_csv(metadata_path, sep="\t", index=False)
-    print(f"Wrote metadata with {len(metadata_df)} strains and {len(metadata_cols)} columns to {metadata_path}")
+    print(
+        f"Wrote metadata with {len(metadata_df)} strains and {len(metadata_cols)} columns to {metadata_path}"
+    )
 
     # Extract and concatenate HA1+HA2 from outgroup FASTA
     ha1_start, ha1_end, ha2_start, ha2_end = get_ha1_ha2_coords(snakemake.input.gff)
 
     header, ha1_sequence, ha2_sequence = extract_ha1_ha2_region(
         snakemake.input.outgroup_fasta,
-        ha1_start, ha1_end,
-        ha2_start, ha2_end,
+        ha1_start,
+        ha1_end,
+        ha2_start,
+        ha2_end,
         snakemake.params.subtype,
     )
 
     combined_outgroup_sequence = ha1_sequence + ha2_sequence
     outgroup_header = f"{header}_HA1_HA2_{ha1_start}_{ha1_end}_{ha2_start}_{ha2_end}"
-    write_fasta(snakemake.output.outgroup_ha1ha2, outgroup_header, combined_outgroup_sequence)
+    write_fasta(
+        snakemake.output.outgroup_ha1ha2, outgroup_header, combined_outgroup_sequence
+    )
 
     print(
         f"Extracted HA1 ({len(ha1_sequence)} aa, nt {ha1_start}-{ha1_end}) + "

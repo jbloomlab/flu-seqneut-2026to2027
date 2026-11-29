@@ -21,11 +21,11 @@ Writes the TSV that `additional_haplotypes` in config.yaml consumes. Every row i
 characters replaced, plus a `_provisional` suffix (see UNSAFE_IN_FILENAME) -- e.g.
 `K:N190T` -> `K_N190T_provisional`.
 """
+
 import argparse
 import csv
 import re
 import sys
-
 
 MUT_RE = re.compile(r"^([A-Z])(\d+)([A-Z])$")
 
@@ -51,6 +51,7 @@ def provisional_strain_name(haplotype):
     for unsafe, replacement in UNSAFE_IN_FILENAME.items():
         name = name.replace(unsafe, replacement)
     return f"{name}_provisional"
+
 
 # Column order of the generated TSV. The three sequence/strain columns are hard
 # requirements of curate_library_sequences.py; derived_haplotype, representative_strain,
@@ -248,8 +249,10 @@ def self_test(by_haplotype, backbones):
     n_skipped = sum(len(v) for v in skips.values())
     print(f"  compared:                        {total} haplotypes")
     print(f"  reproduced observed HA1 exactly:   {exact}")
-    print(f"  differed only at ambiguous (X) positions in the observed sequence: "
-          f"{ambiguous_only}")
+    print(
+        f"  differed only at ambiguous (X) positions in the observed sequence: "
+        f"{ambiguous_only}"
+    )
     print(f"  genuine disagreements:             {len(genuine)}")
     print(f"  not testable ({n_skipped}):")
     print(f"    no backbone row for the clade:   {len(skips['no_backbone'])}")
@@ -270,7 +273,9 @@ def self_test(by_haplotype, backbones):
     if genuine:
         print("\n  GENUINE DISAGREEMENTS (reconstruction is unsound):")
         for haplotype, diffs in genuine[:10]:
-            shown = ", ".join(f"site {s}: built {b} vs observed {o}" for s, b, o in diffs[:5])
+            shown = ", ".join(
+                f"site {s}: built {b} vs observed {o}" for s, b, o in diffs[:5]
+            )
             print(f"    {haplotype}: {len(diffs)} diff(s) -- {shown}")
         if len(genuine) > 10:
             print(f"    ... and {len(genuine) - 10} more")
@@ -282,21 +287,31 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--vcm-tsv", required=True,
-                        help="VCM strain-selection TSV supplying subclade backbones")
-    parser.add_argument("--haplotype-list",
-                        help="plain-text list of haplotypes, one per line")
+    parser.add_argument(
+        "--vcm-tsv",
+        required=True,
+        help="VCM strain-selection TSV supplying subclade backbones",
+    )
+    parser.add_argument(
+        "--haplotype-list", help="plain-text list of haplotypes, one per line"
+    )
     parser.add_argument("--output", help="TSV to write")
-    parser.add_argument("--self-test", action="store_true",
-                        help="validate the reconstruction against observed sequences and exit")
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="validate the reconstruction against observed sequences and exit",
+    )
     args = parser.parse_args()
 
     by_haplotype, backbones = read_vcm(args.vcm_tsv)
     print(f"Read {len(by_haplotype)} haplotypes from {args.vcm_tsv}")
-    print(f"Backbones: " + ", ".join(
-        f"{clade} ({row['representative_strain']}, count {row['count']})"
-        for clade, row in sorted(backbones.items())
-    ))
+    print(
+        f"Backbones: "
+        + ", ".join(
+            f"{clade} ({row['representative_strain']}, count {row['count']})"
+            for clade, row in sorted(backbones.items())
+        )
+    )
 
     if args.self_test:
         print("\nSelf-test: backbone + mutations vs observed HA1")
@@ -306,7 +321,9 @@ def main():
         return
 
     if not args.haplotype_list or not args.output:
-        parser.error("--haplotype-list and --output are required unless --self-test is given")
+        parser.error(
+            "--haplotype-list and --output are required unless --self-test is given"
+        )
 
     haplotypes = read_haplotype_list(args.haplotype_list)
     print(f"\nRead {len(haplotypes)} haplotype(s) from {args.haplotype_list}")
@@ -320,7 +337,8 @@ def main():
     # row with one of them is unusable as-is and is a legitimate candidate for reconstruction.
     # (The 2027-Feb H3N2 input has two such rows, with HA1 but no HA2.)
     already_observed = [
-        h for h in haplotypes
+        h
+        for h in haplotypes
         if h in by_haplotype
         and by_haplotype[h]["representative_strain_ha1_sequence"]
         and by_haplotype[h]["representative_ha2_sequence"]
@@ -334,29 +352,34 @@ def main():
         raise ValueError(
             f"{len(already_observed)} haplotype(s) in '{args.haplotype_list}' already have "
             f"an observed representative sequence in the VCM TSV and so are not "
-            f"provisional:\n" + "\n".join(lines) +
-            f"\nList these in a selection file (e.g. data/turners_*.txt) instead."
+            f"provisional:\n"
+            + "\n".join(lines)
+            + f"\nList these in a selection file (e.g. data/turners_*.txt) instead."
         )
 
     rows = []
     for haplotype in haplotypes:
         ha1, ha2, backbone_strain = reconstruct(haplotype, backbones)
-        rows.append({
-            "derived_haplotype": haplotype,
-            "count": 0,
-            "emerging_haplotype": "",
-            "n_countries": 0,
-            "n_regions": 0,
-            "latest_sequence": "",
-            "representative_strain": provisional_strain_name(haplotype),
-            "representative_strain_ha1_sequence": ha1,
-            "representative_ha2_sequence": ha2,
-            "days_since_latest_sequence": "",
-            "relative_fitness_derived_haplotype": "",
-            "provisional": "TRUE",
-        })
-        print(f"  {haplotype}: HA1 {len(ha1)} aa, HA2 {len(ha2)} aa "
-              f"(backbone {backbone_strain})")
+        rows.append(
+            {
+                "derived_haplotype": haplotype,
+                "count": 0,
+                "emerging_haplotype": "",
+                "n_countries": 0,
+                "n_regions": 0,
+                "latest_sequence": "",
+                "representative_strain": provisional_strain_name(haplotype),
+                "representative_strain_ha1_sequence": ha1,
+                "representative_ha2_sequence": ha2,
+                "days_since_latest_sequence": "",
+                "relative_fitness_derived_haplotype": "",
+                "provisional": "TRUE",
+            }
+        )
+        print(
+            f"  {haplotype}: HA1 {len(ha1)} aa, HA2 {len(ha2)} aa "
+            f"(backbone {backbone_strain})"
+        )
 
     # Guard the uniqueness invariant curate_library_sequences.py enforces, so a collision
     # is reported here with context rather than as a bare duplicate-strain error later.
@@ -390,8 +413,9 @@ def main():
         )
 
     with open(args.output, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS, delimiter="\t",
-                                lineterminator="\n")
+        writer = csv.DictWriter(
+            f, fieldnames=OUTPUT_COLUMNS, delimiter="\t", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
 

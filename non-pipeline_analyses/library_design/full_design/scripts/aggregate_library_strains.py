@@ -40,9 +40,15 @@ def build_curation_lookup(curated_tsv_path, subtype):
         Mapping from (representative_strain_ha1_ha2_sequence, representative_strain) to
         (selection_file, derived_haplotype, latest_sequence).
     """
-    df = pd.read_csv(curated_tsv_path, sep='\t')
+    df = pd.read_csv(curated_tsv_path, sep="\t")
 
-    required = ['representative_strain_ha1_ha2_sequence', 'representative_strain', 'selection_file', 'derived_haplotype', 'latest_sequence']
+    required = [
+        "representative_strain_ha1_ha2_sequence",
+        "representative_strain",
+        "selection_file",
+        "derived_haplotype",
+        "latest_sequence",
+    ]
     missing = [c for c in required if c not in df.columns]
     if missing:
         raise ValueError(
@@ -53,15 +59,15 @@ def build_curation_lookup(curated_tsv_path, subtype):
     lookup = {}
 
     for _, row in df.iterrows():
-        seq = row['representative_strain_ha1_ha2_sequence']
-        strain = row['representative_strain']
-        selection_file = row['selection_file']
-        derived_haplotype = row['derived_haplotype']
+        seq = row["representative_strain_ha1_ha2_sequence"]
+        strain = row["representative_strain"]
+        selection_file = row["selection_file"]
+        derived_haplotype = row["derived_haplotype"]
         # latest_sequence is legitimately missing for some haplotypes; normalize
         # NaN to "" so it is carried through without tripping the null check.
-        latest_sequence = row['latest_sequence']
+        latest_sequence = row["latest_sequence"]
         if pd.isna(latest_sequence):
-            latest_sequence = ''
+            latest_sequence = ""
 
         # Use (sequence, strain) as the composite key
         lookup[(seq, strain)] = (selection_file, derived_haplotype, latest_sequence)
@@ -99,7 +105,7 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
         df = pd.read_csv(csv_path)
 
         # Add subtype column
-        df['subtype'] = subtype
+        df["subtype"] = subtype
 
         # The curated TSV is the authoritative list of what belongs in the library.
         # The GenBank match CSV may legitimately contain MORE strains than the current
@@ -109,10 +115,9 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
         # CSV (fail fast if not), and match rows not present in the curation are dropped.
         lookup = build_curation_lookup(curated_path, subtype)
 
-        match_keys = set(zip(df['prot_sequence'], df['strain']))
+        match_keys = set(zip(df["prot_sequence"], df["strain"]))
         missing = [
-            (seq, strain) for (seq, strain) in lookup
-            if (seq, strain) not in match_keys
+            (seq, strain) for (seq, strain) in lookup if (seq, strain) not in match_keys
         ]
         if missing:
             msg_lines = [
@@ -128,7 +133,7 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
 
         # Keep only match rows that are in the curation, then attach curation columns.
         keep_mask = df.apply(
-            lambda row: (row['prot_sequence'], row['strain']) in lookup, axis=1
+            lambda row: (row["prot_sequence"], row["strain"]) in lookup, axis=1
         )
         df = df[keep_mask].copy()
 
@@ -140,31 +145,37 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
         # `build_curation_lookup` preserves curated-file insertion order, so enumerating
         # `lookup` gives each (prot_sequence, strain) its curated position.
         curated_position = {key: i for i, key in enumerate(lookup)}
-        df['_curated_order'] = df.apply(
-            lambda row: curated_position[(row['prot_sequence'], row['strain'])], axis=1
+        df["_curated_order"] = df.apply(
+            lambda row: curated_position[(row["prot_sequence"], row["strain"])], axis=1
         )
-        df = df.sort_values('_curated_order').drop(columns='_curated_order').reset_index(drop=True)
+        df = (
+            df.sort_values("_curated_order")
+            .drop(columns="_curated_order")
+            .reset_index(drop=True)
+        )
 
         join_results = df.apply(
-            lambda row: lookup[(row['prot_sequence'], row['strain'])],
+            lambda row: lookup[(row["prot_sequence"], row["strain"])],
             axis=1,
-            result_type='expand'
+            result_type="expand",
         )
-        df['selection_file'] = join_results[0]
-        df['derived_haplotype'] = join_results[1]
-        df['latest_sequence'] = join_results[2]
+        df["selection_file"] = join_results[0]
+        df["derived_haplotype"] = join_results[1]
+        df["latest_sequence"] = join_results[2]
 
         # Select only required columns with derived_haplotype after strain
-        df = df[[
-            'subtype',
-            'strain',
-            'derived_haplotype',
-            'accession_w_aa_muts_added',
-            'prot_sequence',
-            'nt_sequence',
-            'selection_file',
-            'latest_sequence',
-        ]]
+        df = df[
+            [
+                "subtype",
+                "strain",
+                "derived_haplotype",
+                "accession_w_aa_muts_added",
+                "prot_sequence",
+                "nt_sequence",
+                "selection_file",
+                "latest_sequence",
+            ]
+        ]
 
         dfs.append(df)
 
@@ -189,27 +200,27 @@ def aggregate_library_strains(input_csvs, curated_tsvs, output_tsv, subtypes):
         raise ValueError(error_msg)
 
     # Validation 2: Check for duplicate strain names
-    duplicate_strains = combined_df['strain'].duplicated()
+    duplicate_strains = combined_df["strain"].duplicated()
     if duplicate_strains.any():
-        duplicate_names = combined_df.loc[duplicate_strains, 'strain'].unique()
+        duplicate_names = combined_df.loc[duplicate_strains, "strain"].unique()
         error_msg = f"ERROR: Found {len(duplicate_names)} duplicate strain names:\n"
         for name in duplicate_names:
-            count = (combined_df['strain'] == name).sum()
+            count = (combined_df["strain"] == name).sum()
             error_msg += f"  - {name} (appears {count} times)\n"
 
         raise ValueError(error_msg)
 
     # Write output
-    combined_df.to_csv(output_tsv, sep='\t', index=False)
+    combined_df.to_csv(output_tsv, sep="\t", index=False)
 
     # Print summary statistics
     print(f"Successfully aggregated library strains:")
     print(f"  - Total strains: {len(combined_df)}")
     for subtype in subtypes:
-        count = (combined_df['subtype'] == subtype).sum()
+        count = (combined_df["subtype"] == subtype).sum()
         print(f"  - {subtype}: {count} strains")
     print(f"  - selection_file value counts:")
-    for val, count in combined_df['selection_file'].value_counts().items():
+    for val, count in combined_df["selection_file"].value_counts().items():
         print(f"      {val}: {count}")
     print(f"  - Output written to: {output_tsv}")
 
@@ -223,5 +234,5 @@ if __name__ == "__main__":
         input_csvs=snakemake.input.csvs,
         curated_tsvs=snakemake.input.curated_tsvs,
         output_tsv=snakemake.output.tsv,
-        subtypes=snakemake.params.subtypes
+        subtypes=snakemake.params.subtypes,
     )
