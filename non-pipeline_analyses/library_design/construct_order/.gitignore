@@ -1,4 +1,0 @@
-__marimo__/
-logs/*
-!logs/aggregate_final_library.log
-results/genbank
