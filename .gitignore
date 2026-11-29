@@ -7,3 +7,48 @@ _*
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Top-level pipeline output. The auspice JSONs under `auspice/` are deliberately not
+# matched here: they are the shareable deliverable, and Nextstrain Community Builds
+# display trees from that directory in the repository.
+#
+# ignore everything in results, but not the directories themselves, so that the
+# key results below can be re-included (`git` cannot re-include a file if one of
+# its parent directories is excluded)
+results/**
+!results/**/
+
+# ignores specific to seqneut-pipeline output, which must match its reference
+# `.gitignore` at `seqneut-pipeline/test_example/.gitignore`; re-check after updating
+# that submodule, since the reference gains patterns as the pipeline gains outputs
+
+!results/validate_viral_library/*_validation.txt
+
+!results/barcode_counts/*.csv
+!results/barcode_fates/*.csv
+
+!results/plates/*/frac_infectivity.csv
+!results/plates/*/curvefits.csv
+!results/plates/*/qc_drops.yml
+
+!results/sera/groups_sera_by_plate.csv
+!results/sera/*/titers.csv
+!results/sera/*/titers_per_replicate.csv
+!results/sera/*/qc_drops.yml
+
+!results/aggregated_titers/titers*.csv
+
+!results/plate_to_plate_corrs/*.csv
+
+!results/qc_drops/*.yml
+
+!results/miscellaneous_plates/*/*counts.csv
+!results/miscellaneous_plates/*/*fates.csv
+
+# ignores specific to the tree analyses in `rules/`
+
+# the alignment and metadata each tree is built from, and the logs, but not the
+# intermediate tree files under `pipeline_results/`
+!results/nextstrain-prot-titers-tree/*/alignment.fa
+!results/nextstrain-prot-titers-tree/*/metadata.tsv
+!results/logs/*.txt
