@@ -30,6 +30,9 @@ pipeline rules because the pipeline would regenerate the designed library and so
 the `nextclade` assignment written into the same file. This is the standards' documented
 exception for a script kept beside the data file it generates; keep it that way.
 
+Their inputs are constants at the top of each script, not keys in `config.yml`, which
+configures the pipeline.
+
 ## Testing rules without re-running the whole pipeline
 
 When testing a new or changed rule, target only the output files that rule makes and

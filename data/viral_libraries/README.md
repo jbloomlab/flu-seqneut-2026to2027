@@ -15,7 +15,7 @@ That records the library as sequenced once the plasmids are made, and the order 
 The scripts are run by hand from this directory when their inputs change, in the order they are listed below; the pipeline reads only the CSVs.
 They are deliberately not pipeline rules: `snakemake` would regenerate the designed library and so discard the `nextclade` assignment, which is written into the same file.
 `assign-haplotypes-nextclade.py` needs `nextclade`, so it is run in the environment defined by [assign-haplotypes-nextclade_environment.yml](assign-haplotypes-nextclade_environment.yml); the other needs only the pipeline environment.
-Which library each analysis uses is set in [config.yml](../../config.yml).
+Their inputs are constants at the top of each script, since they are not pipeline configuration; [config.yml](../../config.yml) supplies only the strain type and the path the designed library is written to, which is the path the trees then read.
 
 ## Files
 

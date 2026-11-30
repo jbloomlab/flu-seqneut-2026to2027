@@ -24,9 +24,9 @@ date exists for them, and they are not part of the library until an isolate turn
 
 A few strains have no collection date in this repository at all: they are carried
 forward from an earlier library, so their dates live in that library's viral-library
-CSV. The `prior_viral_libraries` of `config.yml` name those, and a date is taken from
-one only when the HA ectodomain protein sequence is identical, so the row is known to be
-the same construct rather than merely a strain with the same name.
+CSV. `PRIOR_VIRAL_LIBRARIES` below names those, and a date is taken from one only when
+the HA ectodomain protein sequence is identical, so the row is known to be the same
+construct rather than merely a strain with the same name.
 
 The `subclade` and `derived_haplotype` this writes are the hand-curated labels carried
 over from the library design. `assign-haplotypes-nextclade.py` then re-assigns both from
@@ -34,7 +34,8 @@ over from the library design. `assign-haplotypes-nextclade.py` then re-assigns b
 run by hand rather than from the pipeline, because the pipeline would regenerate this
 file and so discard the nextclade assignment.
 
-Paths and the strain type are read from `config.yml`. Run from this directory with no
+The inputs are the constants below. `config.yml` is read for the strain type and for
+where to write, since the trees read that same path. Run from this directory with no
 arguments, or point it at another configuration:
 
     python build-designed-library-csv.py --config <config.yml>
@@ -47,6 +48,17 @@ import re
 
 import pandas as pd
 import yte
+
+# Inputs, relative to this script's directory. These are not in `config.yml`: this
+# script is run by hand, and its inputs are not configuration of the pipeline.
+FINAL_LIBRARY = (
+    "../../non-pipeline_analyses/library_design/construct_order/results/final_library"
+    "/final_library.csv"
+)
+
+# Designed viral-library CSVs of earlier libraries, consulted in this order and used
+# only to fill in a collection date missing from `FINAL_LIBRARY`.
+PRIOR_VIRAL_LIBRARIES = ["flu-seqneut-2026-barcode-to-strain-designed.csv"]
 
 # Columns the tree's alignment-and-metadata script reads, plus the ones that identify a
 # construct. Written in this order.
@@ -280,14 +292,16 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    # the configuration's paths are relative to the repository root
+    # the configuration's paths are relative to the repository root, the constants
+    # above to this script's directory
     root = pathlib.Path(args.config).parent
+    here = pathlib.Path(__file__).parent
     with open(args.config) as f:
         config = yte.process_yaml(f, require_use_yte=True)
 
     build_viral_library(
-        final_library=root / config["final_library"],
-        prior_viral_libraries=[root / p for p in config["prior_viral_libraries"]],
+        final_library=here / FINAL_LIBRARY,
+        prior_viral_libraries=[here / p for p in PRIOR_VIRAL_LIBRARIES],
         output=root
         / config["viral_libraries"][
             config["nextstrain-prot-titers-tree_viral_library"]
