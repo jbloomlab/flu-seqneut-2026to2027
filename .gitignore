@@ -1,0 +1,9 @@
+# general ignores
+.*
+!.git*
+_*
+*.out
+
+# Python bytecode
+__pycache__/
+*.py[cod]

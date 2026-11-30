@@ -1,0 +1,15 @@
+name: constructs
+
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+
+dependencies:
+  - biopython=1.87
+  - black
+  - python=3.12
+  - ruff
+  - snakefmt
+  - snakemake=9.19
+  - snakemake-executor-plugin-slurm=2.6.0
