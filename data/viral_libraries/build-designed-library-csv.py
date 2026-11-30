@@ -1,14 +1,17 @@
 """Build the designed viral-library CSV from the construct-order final library.
 
-The pipeline-level trees (see `rules/trees.smk`) read a viral-library CSV with one row
-per strain. The authoritative record of the library is
-`construct_order/results/final_library/final_library.csv`, but it is keyed on barcoded
-construct rather than strain and lacks a few columns the trees need, so this script
-reshapes it:
+One row per barcoded construct, as in the designed library of flu-seqneut-2026, which
+is the shape `seqneut-pipeline` expects of a viral library: `barcode` is what a seqneut
+experiment reads out. The pipeline-level trees (see `rules/trees.smk`) need one tip per
+strain and collapse these rows themselves.
 
-* One row per strain. `final_library.csv` has one row per barcoded construct, so a
-  strain given an extra barcode appears more than once. The duplicates carry identical
-  strain-level metadata, which is asserted rather than assumed.
+The authoritative record of the library is
+`construct_order/results/final_library/final_library.csv`, but it lacks a few columns
+the trees and the library validation need, so this script reshapes it:
+
+* Strain-level values resolved once per strain and merged back onto each of its
+  constructs, so every row is a complete record of one construct. The constructs of a
+  strain must agree on those values, which is asserted rather than assumed.
 * A `strain_type` column, which `final_library.csv` does not have. It is taken from
   `vaccine_annotation`, not from `need_to_order`: a strain can be dropped from the order
   because its ectodomain is already in the construct log from a prior library and still
@@ -21,6 +24,10 @@ reshapes it:
 
 Provisional haplotypes are excluded. They have no deposited isolate, so no collection
 date exists for them, and they are not part of the library until an isolate turns up.
+
+Where one HA protein was built twice, from different isolates in different earlier
+libraries, only one of the two plasmid lineages is in this season's library; the
+constructs of the other are excluded rather than recorded here.
 
 A few strains have no collection date in this repository at all: they are carried
 forward from an earlier library, so their dates live in that library's viral-library
@@ -60,8 +67,8 @@ FINAL_LIBRARY = (
 # only to fill in a collection date missing from `FINAL_LIBRARY`.
 PRIOR_VIRAL_LIBRARIES = ["flu-seqneut-2026-barcode-to-strain-designed.csv"]
 
-# Columns the tree's alignment-and-metadata script reads, plus the ones that identify a
-# construct. Written in this order.
+# Output columns, in this order, matching the designed library of flu-seqneut-2026 plus
+# `library`, which records the library a carried-forward construct was first built for.
 OUTPUT_COLUMNS = [
     "strain",
     "subtype",
@@ -71,12 +78,25 @@ OUTPUT_COLUMNS = [
     "derived_haplotype",
     "genbank_accession",
     "shortname_strain",
+    "shortname_barcoded_construct",
     "bloom_lab_plasmid_log_id",
     "passage_history_annotation",
+    "barcode",
     "collection_date",
     "library",
     "nt_sequence_HA_ectodomain",
     "protein_sequence_HA_ectodomain",
+]
+
+# Strain-level columns computed on one row per strain and then merged back onto every
+# construct of that strain, so each row is a complete record of one barcoded construct.
+MERGED_BACK_COLUMNS = [
+    "strain_type",
+    "vaccine_type",
+    "subclade",
+    "collection_date",
+    "shortname_strain",
+    "nt_sequence_HA_ectodomain",
 ]
 
 # Strain-level metadata that must agree among a strain's barcoded constructs. The tree
@@ -94,9 +114,11 @@ STRAIN_LEVEL_COLUMNS = [
 
 # A strain can hold more than one of these: the same HA protein may be encoded by
 # synonymously different constructs, built from different isolates in different earlier
-# libraries. `assign-haplotypes-nextclade.py` calls the haplotype from this column, so
-# one has to be chosen; the one an earlier library already used is preferred, so the
-# label this produces is the one that library's own annotation was built from.
+# libraries. Only one of those plasmid lineages goes into this season's library, so the
+# constructs of the others are dropped rather than carried as extra rows. The lineage an
+# earlier library already used is the one kept, so that the haplotype
+# `assign-haplotypes-nextclade.py` calls from this column is the one that library's own
+# annotation was built from.
 AMBIGUOUS_NT_COLUMN = "nt_sequence_HA_ectodomain"
 
 
@@ -140,11 +162,10 @@ def build_viral_library(
                 f"{col!r} differs among the barcoded constructs of {disagreeing}, so "
                 "there is no single strain-level value to write"
             )
-    # A strain's constructs can carry synonymously different nucleotide sequences, in
-    # which case one of them has to be chosen: the haplotype is called from that column,
-    # and `shortname_strain` and the plasmid id name the construct it came from. Prefer
-    # the sequence an earlier library already used, and take that construct's whole row,
-    # so every column describes the same construct.
+    # A strain's constructs can carry synonymously different nucleotide sequences, built
+    # from different isolates in different earlier libraries. Only one of those plasmid
+    # lineages is in this season's library, so keep the one an earlier library already
+    # used and drop the constructs of the others.
     n_nt = df.groupby("strain")[AMBIGUOUS_NT_COLUMN].nunique(dropna=False)
     ambiguous = set(n_nt[n_nt > 1].index)
     prior_nt = set()
@@ -164,13 +185,17 @@ def build_viral_library(
                 "libraries do not single one out; the haplotype is called from this "
                 "column, so one has to be chosen"
             )
-        # drop this strain's other constructs, so `drop_duplicates` keeps the chosen one
+        dropped = df[
+            (df["strain"] == strain) & (df[AMBIGUOUS_NT_COLUMN] != in_prior[0])
+        ]
         df = df[(df["strain"] != strain) | (df[AMBIGUOUS_NT_COLUMN] == in_prior[0])]
         print(
             f"  {strain}: {candidates.nunique()} distinct nucleotide sequences for one "
-            f"protein; using the construct from "
+            f"protein; keeping the {len(df[df['strain'] == strain])} construct(s) from "
             f"{sorted(df.loc[df['strain'] == strain, 'library'].unique())}, as the prior "
-            "library did"
+            f"library did, and dropping {len(dropped)} from "
+            f"{sorted(dropped['library'].unique())} "
+            f"({', '.join(sorted(dropped['barcode']))})"
         )
 
     strains = df.drop_duplicates("strain").copy()
@@ -272,15 +297,47 @@ def build_viral_library(
         raise ValueError(
             "No collection date found for "
             f"{unresolved['strain'].tolist()}. The tree script requires a numeric date "
-            "for every strain; supply another `--prior-viral-library` that contains "
-            "these constructs, or exclude them."
+            "for every strain; supply another prior viral library containing these "
+            "constructs, or exclude them."
         )
 
-    strains = strains.sort_values(["subtype", "strain"])[OUTPUT_COLUMNS]
+    # One row per barcoded construct, carrying the strain-level values resolved above.
+    # `nt_sequence_HA_ectodomain` is among them: where a strain's constructs encode one
+    # protein with synonymously different nucleotides, every row takes the chosen
+    # sequence, which is the one the haplotype is called from.
+    constructs = df.merge(
+        strains.set_index("strain")[MERGED_BACK_COLUMNS],
+        on="strain",
+        how="left",
+        suffixes=("_dropped", ""),
+        validate="many_to_one",
+    )
+    constructs["shortname_barcoded_construct"] = constructs["shortname"]
+
+    missing_barcode = constructs["barcode"].isna()
+    if missing_barcode.any():
+        raise ValueError(
+            f"no barcode for {constructs.loc[missing_barcode, 'strain'].tolist()}"
+        )
+    if constructs["barcode"].duplicated().any():
+        dups = constructs.loc[constructs["barcode"].duplicated(), "barcode"].tolist()
+        raise ValueError(f"barcodes are not unique: {dups}")
+
+    constructs = constructs.sort_values(["subtype", "strain", "barcode"])[
+        OUTPUT_COLUMNS
+    ]
     pathlib.Path(output).parent.mkdir(parents=True, exist_ok=True)
-    strains.to_csv(output, index=False)
-    print(f"\nWrote {len(strains)} strains to {output}")
-    print(strains.groupby(["subtype", "strain_type"]).size().to_string())
+    constructs.to_csv(output, index=False)
+    print(
+        f"\nWrote {len(constructs)} barcoded constructs of "
+        f"{constructs['strain'].nunique()} strains to {output}"
+    )
+    print(
+        constructs.drop_duplicates("strain")
+        .groupby(["subtype", "strain_type"])
+        .size()
+        .to_string()
+    )
 
 
 if __name__ == "__main__":

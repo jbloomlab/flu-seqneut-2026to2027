@@ -20,10 +20,30 @@ subtypes = snakemake.params.subtypes
 prefix_alignment = snakemake.params.prefix_alignment
 
 viruses = pd.read_csv(snakemake.input.viral_libraries_csv)
-print(f"Read {len(viruses)} strains from {snakemake.input.viral_libraries_csv}")
+print(f"Read {len(viruses)} constructs from {snakemake.input.viral_libraries_csv}")
 
-if len(viruses) != viruses["strain"].nunique():
-    raise ValueError("the viral-library CSV has more than one row for a strain")
+# The viral library has one row per barcoded construct, so a strain given more than one
+# barcode appears more than once. A tree has one tip per strain, so collapse to that,
+# after checking the constructs of a strain agree on everything the tree reads.
+strain_level_columns = [
+    "strain_type",
+    "vaccine_type",
+    "subclade",
+    "derived_haplotype",
+    "genbank_accession",
+    "library",
+    "collection_date",
+    "protein_sequence_HA_ectodomain",
+]
+varies = viruses.groupby("strain")[strain_level_columns].nunique(dropna=False)
+disagreeing = varies.columns[(varies > 1).any()].tolist()
+if disagreeing:
+    raise ValueError(
+        f"{disagreeing} differ among the barcoded constructs of a strain, so there is "
+        "no single value to put on its tip"
+    )
+viruses = viruses.drop_duplicates("strain")
+print(f"{len(viruses)} strains after collapsing a strain's barcoded constructs")
 
 # Columns carried into the tree's metadata. The tree is colored by `strain_type` and
 # `subclade` and labels tips by `derived_haplotype`, per the configuration.

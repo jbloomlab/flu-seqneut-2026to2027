@@ -2,7 +2,7 @@
   "version": "v2",
   "meta": {
     "title": "HAs in the 2026-2027 seqneut library (H1N1)",
-    "updated": "2026-11-29",
+    "updated": "2026-11-30",
     "build_url": "https://github.com/jbloomlab/flu-seqneut-2026to2027",
     "display_defaults": {
       "color_by": "strain_type",
