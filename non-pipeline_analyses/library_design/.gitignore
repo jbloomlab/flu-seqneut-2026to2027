@@ -1,0 +1,30 @@
+# Output of both library-design workflows. `!*/results/**/` keeps the directories
+# unignored so the re-includes below can match files inside them.
+*/results/**
+!*/results/**/
+
+# full_design: the compact scientific outputs, not the regenerable trees or the
+# multi-MB Auspice JSONs (view those from `results/tree/` locally at auspice.us).
+!*/results/aggregated_library_strains/library_strains.tsv
+!*/results/curated_library/*.tsv
+!*/results/curated_library/*_log.txt
+!*/results/provisional_haplotypes/*.tsv
+!*/results/provisional_haplotypes/*_log.txt
+!*/results/recent_haplotype_validation/*.tsv
+!*/results/recent_haplotype_validation/*.txt
+!*/results/recent_haplotype_validation/*.pdf
+!*/results/site_annotations/*.tsv
+!*/results/site_annotations/*_log.txt
+
+# construct_order: the order, its log, and the final library. Not `results/genbank/`,
+# which is one file per plasmid and regenerable from the plasmid log.
+!*/results/excluded_from_order/*.csv
+!*/results/final_library/*.csv
+!*/results/final_library/*_final_haplotypes.txt
+!*/results/orders/*.csv
+!*/results/plasmid_log/*.csv
+
+# Per-rule logs, except the aggregation log recording the dedup decisions and
+# vaccine-reference matches behind `final_library.csv`.
+*/logs/**
+!*/logs/aggregate_final_library.log

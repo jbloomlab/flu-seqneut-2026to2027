@@ -7,39 +7,3 @@ _*
 # Python bytecode
 __pycache__/
 *.py[cod]
-
-# marimo scratch directories
-__marimo__/
-
-# Library-design output. `results/**` with `!results/**/` ignores files but still
-# descends into directories, so the re-includes below can match; a bare `results/*`
-# would exclude the directories themselves and silence every negation under them.
-
-non-pipeline_analyses/library_design/*/results/**
-!non-pipeline_analyses/library_design/*/results/**/
-
-# full_design: the compact scientific outputs, not the regenerable trees or the
-# multi-MB Auspice JSONs (view those from `results/tree/` locally at auspice.us).
-!non-pipeline_analyses/library_design/*/results/aggregated_library_strains/library_strains.tsv
-!non-pipeline_analyses/library_design/*/results/curated_library/*.tsv
-!non-pipeline_analyses/library_design/*/results/curated_library/*_log.txt
-!non-pipeline_analyses/library_design/*/results/provisional_haplotypes/*.tsv
-!non-pipeline_analyses/library_design/*/results/provisional_haplotypes/*_log.txt
-!non-pipeline_analyses/library_design/*/results/recent_haplotype_validation/*.tsv
-!non-pipeline_analyses/library_design/*/results/recent_haplotype_validation/*.txt
-!non-pipeline_analyses/library_design/*/results/recent_haplotype_validation/*.pdf
-!non-pipeline_analyses/library_design/*/results/site_annotations/*.tsv
-!non-pipeline_analyses/library_design/*/results/site_annotations/*_log.txt
-
-# construct_order: the order, its log, and the final library. Not `results/genbank/`,
-# which is one file per plasmid and regenerable from the plasmid log.
-!non-pipeline_analyses/library_design/*/results/excluded_from_order/*.csv
-!non-pipeline_analyses/library_design/*/results/final_library/*.csv
-!non-pipeline_analyses/library_design/*/results/final_library/*_final_haplotypes.txt
-!non-pipeline_analyses/library_design/*/results/orders/*.csv
-!non-pipeline_analyses/library_design/*/results/plasmid_log/*.csv
-
-# Per-rule logs, except the final-library aggregation log, which records the
-# dedup decisions and vaccine-reference matches behind `final_library.csv`.
-non-pipeline_analyses/library_design/*/logs/**
-!non-pipeline_analyses/library_design/*/logs/aggregate_final_library.log
