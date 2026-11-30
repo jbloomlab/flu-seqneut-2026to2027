@@ -2,13 +2,12 @@
 
 This subdirectory designs HA insert sequences that can be submitted to
 [GenScript](https://www.genscript.com) for gene fragment synthesis and cloning, for the 2026-2027
-library. These inserts are designed to fit between the BsmBI-v2 cut sites in the
-Bloom lab vector 5764. They should begin
-after the 19th codon for H3N2 strains or 20th codon for H1N1 strains of WSN upstream signal peptide,
-and continue all the way through the end of the HA coding region, followed by a double stop codon
-and a 16-nucleotide barcode. **Note:** these scripts are specifically hardcoded to work with the
-Bloom lab vector 5764 and thus make many
-assumptions that likely will not generalize to other backbones.
+library. These inserts are designed to fit between the BsmBI-v2 cut sites in Bloom lab vector 5764.
+They should begin after the 19th codon for H3N2 strains or 20th codon for H1N1 strains of WSN
+upstream signal peptide, and continue all the way through the end of the HA coding region, followed
+by a double stop codon and a 16-nucleotide barcode. **Note:** these scripts are specifically
+hardcoded to work with Bloom lab vector 5764 and thus make many assumptions that likely will not
+generalize to other backbones.
 
 This is adapted from the `construct_order` subdirectory of `flu-seqneut-2026`, which remains the
 reference implementation for every step described below.
