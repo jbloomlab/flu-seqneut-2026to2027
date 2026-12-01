@@ -27,13 +27,10 @@ date exists for them, and they are not part of the library until an isolate turn
 
 Where one HA protein was built twice, from different isolates in different earlier
 libraries, only one of the two plasmid lineages is in this season's library; the
-constructs of the other are excluded rather than recorded here.
-
-A few strains have no collection date in this repository at all: they are carried
-forward from an earlier library, so their dates live in that library's viral-library
-CSV. `PRIOR_VIRAL_LIBRARIES` below names those, and a date is taken from one only when
-the HA ectodomain protein sequence is identical, so the row is known to be the same
-construct rather than merely a strain with the same name.
+constructs of the other are excluded rather than recorded here. Which lineage that is
+cannot be derived from the sequences, so it is recorded by hand in
+`PLASMID_LINEAGE_CHOICES`, one row per plasmid kept. Every HA with more than one
+lineage must appear there, and a lineage is kept only if it is listed.
 
 The `subclade` and `derived_haplotype` this writes are the hand-curated labels carried
 over from the library design. `assign-haplotypes-nextclade.py` then re-assigns both from
@@ -63,9 +60,9 @@ FINAL_LIBRARY = (
     "/final_library.csv"
 )
 
-# Designed viral-library CSVs of earlier libraries, consulted in this order and used
-# only to fill in a collection date missing from `FINAL_LIBRARY`.
-PRIOR_VIRAL_LIBRARIES = ["flu-seqneut-2026-barcode-to-strain-designed.csv"]
+# Hand-recorded choice of plasmid lineage for an HA protein built more than once, as
+# `bloom_lab_plasmid_log_id` of each plasmid kept. See the module docstring.
+PLASMID_LINEAGE_CHOICES = "plasmid_lineage_choices.csv"
 
 # Output columns, in this order, matching the designed library of flu-seqneut-2026 plus
 # `library`, which records the library a carried-forward construct was first built for.
@@ -141,7 +138,7 @@ def decimal_year(date):
 def build_viral_library(
     final_library,
     output,
-    prior_viral_libraries=(),
+    plasmid_lineage_choices,
     circulating_strain_type="circulating_2026to2027",
 ):
     """Write the designed viral-library CSV. See the module docstring."""
@@ -164,36 +161,39 @@ def build_viral_library(
             )
     # A strain's constructs can carry synonymously different nucleotide sequences, built
     # from different isolates in different earlier libraries. Only one of those plasmid
-    # lineages is in this season's library, so keep the one an earlier library already
-    # used and drop the constructs of the others.
-    n_nt = df.groupby("strain")[AMBIGUOUS_NT_COLUMN].nunique(dropna=False)
-    ambiguous = set(n_nt[n_nt > 1].index)
-    prior_nt = set()
-    for prior_path in prior_viral_libraries:
-        prior_nt |= set(
-            pd.read_csv(prior_path, usecols=[AMBIGUOUS_NT_COLUMN])[
-                AMBIGUOUS_NT_COLUMN
-            ].dropna()
+    # lineages is in this season's library; which one is recorded by hand, since the
+    # sequences themselves do not say.
+    chosen = pd.read_csv(plasmid_lineage_choices)
+    unknown = set(chosen["bloom_lab_plasmid_log_id"]) - set(
+        df["bloom_lab_plasmid_log_id"]
+    )
+    if unknown:
+        raise ValueError(
+            f"{plasmid_lineage_choices} names plasmids that are not in {final_library}: "
+            f"{sorted(unknown)}"
         )
-    for strain in sorted(ambiguous):
-        candidates = df.loc[df["strain"] == strain, AMBIGUOUS_NT_COLUMN]
-        in_prior = [nt for nt in candidates.unique() if nt in prior_nt]
-        if len(in_prior) != 1:
+    keep_ids = set(chosen["bloom_lab_plasmid_log_id"])
+
+    n_nt = df.groupby("strain")[AMBIGUOUS_NT_COLUMN].nunique(dropna=False)
+    for strain in sorted(n_nt[n_nt > 1].index):
+        rows = df[df["strain"] == strain]
+        keep = rows[rows["bloom_lab_plasmid_log_id"].isin(keep_ids)]
+        if keep[AMBIGUOUS_NT_COLUMN].nunique() != 1:
             raise ValueError(
-                f"{strain} has {candidates.nunique()} distinct nucleotide sequences, of "
-                f"which {len(in_prior)} are in a prior viral library, so the earlier "
-                "libraries do not single one out; the haplotype is called from this "
-                "column, so one has to be chosen"
+                f"{strain} has {rows[AMBIGUOUS_NT_COLUMN].nunique()} distinct nucleotide "
+                f"sequences for one protein, of which {keep[AMBIGUOUS_NT_COLUMN].nunique()}"
+                f" are chosen in {plasmid_lineage_choices}; the haplotype is called from "
+                "this column, so exactly one lineage has to be listed there. Plasmids: "
+                f"{sorted(rows['bloom_lab_plasmid_log_id'])}"
             )
-        dropped = df[
-            (df["strain"] == strain) & (df[AMBIGUOUS_NT_COLUMN] != in_prior[0])
+        dropped = rows[~rows["bloom_lab_plasmid_log_id"].isin(keep_ids)]
+        df = df[
+            (df["strain"] != strain) | df["bloom_lab_plasmid_log_id"].isin(keep_ids)
         ]
-        df = df[(df["strain"] != strain) | (df[AMBIGUOUS_NT_COLUMN] == in_prior[0])]
         print(
-            f"  {strain}: {candidates.nunique()} distinct nucleotide sequences for one "
-            f"protein; keeping the {len(df[df['strain'] == strain])} construct(s) from "
-            f"{sorted(df.loc[df['strain'] == strain, 'library'].unique())}, as the prior "
-            f"library did, and dropping {len(dropped)} from "
+            f"  {strain}: {rows[AMBIGUOUS_NT_COLUMN].nunique()} distinct nucleotide "
+            f"sequences for one protein; keeping {len(keep)} construct(s) from "
+            f"{sorted(keep['library'].unique())} and dropping {len(dropped)} from "
             f"{sorted(dropped['library'].unique())} "
             f"({', '.join(sorted(dropped['barcode']))})"
         )
@@ -260,45 +260,16 @@ def build_viral_library(
     )
     strains["subclade"] = prefix
 
-    # Dates: convert the ones we have, then look up the rest in the prior libraries.
     strains["collection_date"] = strains["collection_date"].map(
         lambda d: decimal_year(d) if pd.notna(d) else pd.NA
     )
-
-    missing = strains["collection_date"].isna()
-    if missing.any():
-        print(f"\n{missing.sum()} strains have no collection date in {final_library}")
-        for prior_path in prior_viral_libraries:
-            still_missing = strains["collection_date"].isna()
-            if not still_missing.any():
-                break
-            prior = pd.read_csv(prior_path)
-            # Match on protein sequence, so a date is only taken from a row that is
-            # the same construct, not merely a strain with the same name.
-            prior_dates = (
-                prior[["protein_sequence_HA_ectodomain", "collection_date"]]
-                .dropna()
-                .drop_duplicates("protein_sequence_HA_ectodomain")
-                .set_index("protein_sequence_HA_ectodomain")["collection_date"]
-            )
-            found = strains.loc[still_missing, "protein_sequence_HA_ectodomain"].map(
-                prior_dates
-            )
-            label = pathlib.Path(prior_path).name
-            for strain, date in zip(
-                strains.loc[still_missing, "strain"], found, strict=True
-            ):
-                if pd.notna(date):
-                    print(f"  {strain}: {date} from {label}")
-            strains.loc[still_missing, "collection_date"] = found
-
     unresolved = strains[strains["collection_date"].isna()]
     if len(unresolved):
         raise ValueError(
-            "No collection date found for "
+            f"No collection date in {final_library} for "
             f"{unresolved['strain'].tolist()}. The tree script requires a numeric date "
-            "for every strain; supply another prior viral library containing these "
-            "constructs, or exclude them."
+            "for every strain; add one to `collection_date_reference_files` of the "
+            "construct_order workflow."
         )
 
     # One row per barcoded construct, carrying the strain-level values resolved above.
@@ -358,7 +329,7 @@ if __name__ == "__main__":
 
     build_viral_library(
         final_library=here / FINAL_LIBRARY,
-        prior_viral_libraries=[here / p for p in PRIOR_VIRAL_LIBRARIES],
+        plasmid_lineage_choices=here / PLASMID_LINEAGE_CHOICES,
         output=root
         / config["viral_libraries"][
             config["nextstrain-prot-titers-tree_viral_library"]
