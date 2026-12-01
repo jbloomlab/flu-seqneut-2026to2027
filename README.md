@@ -120,3 +120,7 @@ See the README in each of those subdirectories for details.
 
 [non-pipeline_analyses/library_design](non-pipeline_analyses/library_design) holds the design of this season's library, as two snakemake workflows run in sequence: `full_design` selects which HA haplotypes to include, and `construct_order` turns the selected strains into the insert sequences submitted for synthesis.
 Their committed results are the record of what was ordered.
+
+## License
+
+[MIT License](LICENSE)
