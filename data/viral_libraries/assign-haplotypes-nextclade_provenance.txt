@@ -1,0 +1,5 @@
+# written by assign-haplotypes-nextclade.py
+date: 2026-12-01
+nextclade: nextclade 3.23.0
+H1N1: nextstrain/flu/h1n1pdm/ha/MW626062 2026-11-18--10-44-04Z
+H3N2: nextstrain/flu/h3n2/ha/EPI1857216 2026-11-18--10-44-04Z

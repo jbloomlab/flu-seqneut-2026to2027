@@ -1,0 +1,2055 @@
+{
+  "version": "v2",
+  "meta": {
+    "title": "HAs in the 2026-2027 seqneut library (H1N1)",
+    "updated": "2026-12-01",
+    "build_url": "https://github.com/jbloomlab/flu-seqneut-2026to2027",
+    "display_defaults": {
+      "color_by": "subclade",
+      "distance_measure": "div",
+      "branch_label": "aa",
+      "tip_label": "derived_haplotype"
+    },
+    "genome_annotations": {
+      "nuc": {
+        "start": 1,
+        "end": 1509,
+        "strand": "+",
+        "type": "source"
+      },
+      "HA1": {
+        "start": 1,
+        "end": 981,
+        "strand": "+",
+        "type": "gene"
+      },
+      "HA2": {
+        "start": 982,
+        "end": 1509,
+        "strand": "+",
+        "type": "gene"
+      }
+    },
+    "colorings": [
+      {
+        "key": "num_date",
+        "title": "Sampling date",
+        "type": "continuous"
+      },
+      {
+        "key": "gt",
+        "title": "Genotype",
+        "type": "categorical"
+      },
+      {
+        "key": "strain_type",
+        "title": "strain_type",
+        "type": "categorical"
+      },
+      {
+        "key": "subclade",
+        "title": "subclade",
+        "type": "categorical"
+      }
+    ],
+    "filters": [
+      "subclade",
+      "strain_type"
+    ],
+    "panels": [
+      "tree",
+      "entropy"
+    ]
+  },
+  "tree": {
+    "name": "NODE_0000022",
+    "node_attrs": {
+      "div": 0,
+      "num_date": {
+        "value": 2018.734
+      }
+    },
+    "branch_attrs": {},
+    "children": [
+      {
+        "name": "A/Wisconsin/588/2019",
+        "node_attrs": {
+          "div": 0,
+          "num_date": {
+            "value": 2019.96
+          },
+          "derived_haplotype": {
+            "value": "C"
+          },
+          "subclade": {
+            "value": "C"
+          },
+          "strain_type": {
+            "value": "vaccine"
+          }
+        },
+        "branch_attrs": {}
+      },
+      {
+        "name": "NODE_0000021",
+        "node_attrs": {
+          "div": 1,
+          "num_date": {
+            "value": 2018.901
+          }
+        },
+        "branch_attrs": {
+          "mutations": {
+            "HA1": [
+              "Q189E"
+            ]
+          },
+          "labels": {
+            "aa": "HA1: Q189E"
+          }
+        },
+        "children": [
+          {
+            "name": "A/Hawaii/70/2019",
+            "node_attrs": {
+              "div": 6,
+              "num_date": {
+                "value": 2019.76
+              },
+              "derived_haplotype": {
+                "value": "B"
+              },
+              "subclade": {
+                "value": "B"
+              },
+              "strain_type": {
+                "value": "vaccine"
+              }
+            },
+            "branch_attrs": {
+              "mutations": {
+                "HA1": [
+                  "N130K",
+                  "K156N",
+                  "I161L",
+                  "D187A",
+                  "A250V"
+                ]
+              },
+              "labels": {
+                "aa": "HA1: N130K, K156N, I161L, D187A, A250V"
+              }
+            }
+          },
+          {
+            "name": "NODE_0000020",
+            "node_attrs": {
+              "div": 13,
+              "num_date": {
+                "value": 2022.583
+              }
+            },
+            "branch_attrs": {
+              "mutations": {
+                "HA1": [
+                  "K54Q",
+                  "P137S",
+                  "K142R",
+                  "A186T",
+                  "E224A",
+                  "R259K",
+                  "D260E",
+                  "T277A",
+                  "K308R"
+                ],
+                "HA2": [
+                  "E29D",
+                  "I91V",
+                  "N124H"
+                ]
+              },
+              "labels": {
+                "aa": "HA1: K54Q, P137S, K142R, A186T, E224A, R259K, D260E, T277A, K308R; HA2: E29D, I91V, N124H"
+              }
+            },
+            "children": [
+              {
+                "name": "A/Wisconsin/67/2022",
+                "node_attrs": {
+                  "div": 13,
+                  "num_date": {
+                    "value": 2022.81
+                  },
+                  "derived_haplotype": {
+                    "value": "C.1.1"
+                  },
+                  "subclade": {
+                    "value": "C.1.1"
+                  },
+                  "strain_type": {
+                    "value": "vaccine"
+                  }
+                },
+                "branch_attrs": {}
+              },
+              {
+                "name": "NODE_0000019",
+                "node_attrs": {
+                  "div": 14,
+                  "num_date": {
+                    "value": 2022.739
+                  }
+                },
+                "branch_attrs": {
+                  "mutations": {
+                    "HA1": [
+                      "T216A"
+                    ]
+                  },
+                  "labels": {
+                    "aa": "HA1: T216A"
+                  }
+                },
+                "children": [
+                  {
+                    "name": "A/Victoria/4897/2022_IVR-238",
+                    "node_attrs": {
+                      "div": 16,
+                      "num_date": {
+                        "value": 2023.0
+                      },
+                      "derived_haplotype": {
+                        "value": "D:R142K,Q223R"
+                      },
+                      "subclade": {
+                        "value": "D"
+                      },
+                      "strain_type": {
+                        "value": "vaccine"
+                      }
+                    },
+                    "branch_attrs": {
+                      "mutations": {
+                        "HA1": [
+                          "R142K",
+                          "Q223R"
+                        ]
+                      },
+                      "labels": {
+                        "aa": "HA1: R142K, Q223R"
+                      }
+                    }
+                  },
+                  {
+                    "name": "NODE_0000017",
+                    "node_attrs": {
+                      "div": 17,
+                      "num_date": {
+                        "value": 2024.659
+                      }
+                    },
+                    "branch_attrs": {
+                      "mutations": {
+                        "HA1": [
+                          "T120A"
+                        ],
+                        "HA2": [
+                          "I45V",
+                          "I133T"
+                        ]
+                      },
+                      "labels": {
+                        "aa": "HA1: T120A; HA2: I45V, I133T"
+                      }
+                    },
+                    "children": [
+                      {
+                        "name": "A/Missouri/11/2025_cell",
+                        "node_attrs": {
+                          "div": 17,
+                          "num_date": {
+                            "value": 2025.76
+                          },
+                          "derived_haplotype": {
+                            "value": "D.3.1"
+                          },
+                          "subclade": {
+                            "value": "D.3.1"
+                          },
+                          "strain_type": {
+                            "value": "vaccine"
+                          }
+                        },
+                        "branch_attrs": {}
+                      },
+                      {
+                        "name": "A/Missouri/11/2025_egg",
+                        "node_attrs": {
+                          "div": 18,
+                          "num_date": {
+                            "value": 2025.08
+                          },
+                          "derived_haplotype": {
+                            "value": "D.3.1:Q223R"
+                          },
+                          "subclade": {
+                            "value": "D.3.1"
+                          },
+                          "strain_type": {
+                            "value": "vaccine"
+                          }
+                        },
+                        "branch_attrs": {
+                          "mutations": {
+                            "HA1": [
+                              "Q223R"
+                            ]
+                          },
+                          "labels": {
+                            "aa": "HA1: Q223R"
+                          }
+                        }
+                      },
+                      {
+                        "name": "NODE_0000010",
+                        "node_attrs": {
+                          "div": 21,
+                          "num_date": {
+                            "value": 2025.415
+                          }
+                        },
+                        "branch_attrs": {
+                          "mutations": {
+                            "HA1": [
+                              "R113K",
+                              "A139N",
+                              "E283K",
+                              "K302E"
+                            ]
+                          },
+                          "labels": {
+                            "aa": "HA1: R113K, A139N, E283K, K302E"
+                          }
+                        },
+                        "children": [
+                          {
+                            "name": "NODE_0000011",
+                            "node_attrs": {
+                              "div": 22,
+                              "num_date": {
+                                "value": 2025.76
+                              }
+                            },
+                            "branch_attrs": {
+                              "mutations": {
+                                "HA1": [
+                                  "N139D"
+                                ]
+                              },
+                              "labels": {
+                                "aa": "HA1: N139D"
+                              }
+                            },
+                            "children": [
+                              {
+                                "name": "A/Andalucia/PMC-00977/2025",
+                                "node_attrs": {
+                                  "div": 22,
+                                  "num_date": {
+                                    "value": 2025.76
+                                  },
+                                  "derived_haplotype": {
+                                    "value": "E"
+                                  },
+                                  "subclade": {
+                                    "value": "E"
+                                  },
+                                  "strain_type": {
+                                    "value": "circulating_2026to2027"
+                                  }
+                                },
+                                "branch_attrs": {}
+                              },
+                              {
+                                "name": "A/England/1893256/2026",
+                                "node_attrs": {
+                                  "div": 23,
+                                  "num_date": {
+                                    "value": 2026.21
+                                  },
+                                  "derived_haplotype": {
+                                    "value": "E:S190I"
+                                  },
+                                  "subclade": {
+                                    "value": "E"
+                                  },
+                                  "strain_type": {
+                                    "value": "circulating_2026to2027"
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "S190I"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: S190I"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "A/France/ARA-RELAB-HCL026034086501/2026",
+                                "node_attrs": {
+                                  "div": 24,
+                                  "num_date": {
+                                    "value": 2026.13
+                                  },
+                                  "derived_haplotype": {
+                                    "value": "E:L70I,HA2_T147K"
+                                  },
+                                  "subclade": {
+                                    "value": "E"
+                                  },
+                                  "strain_type": {
+                                    "value": "circulating_2026to2027"
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "L70I"
+                                    ],
+                                    "HA2": [
+                                      "T147K"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: L70I; HA2: T147K"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "A/Netherlands/1121/2026",
+                                "node_attrs": {
+                                  "div": 23,
+                                  "num_date": {
+                                    "value": 2026.47
+                                  },
+                                  "derived_haplotype": {
+                                    "value": "E.4:E155R"
+                                  },
+                                  "subclade": {
+                                    "value": "E.4"
+                                  },
+                                  "strain_type": {
+                                    "value": "circulating_2026to2027"
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "G155R"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: G155R"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "NODE_0000015",
+                                "node_attrs": {
+                                  "div": 23,
+                                  "num_date": {
+                                    "value": 2025.98
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "R205K"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: R205K"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "name": "A/England/1923998/2026",
+                                    "node_attrs": {
+                                      "div": 24,
+                                      "num_date": {
+                                        "value": 2026.17
+                                      },
+                                      "derived_haplotype": {
+                                        "value": "E:G155R,R205K"
+                                      },
+                                      "subclade": {
+                                        "value": "E"
+                                      },
+                                      "strain_type": {
+                                        "value": "circulating_2026to2027"
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "G155R"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: G155R"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "name": "A/BritishColumbia/RV01350-26/2026",
+                                    "node_attrs": {
+                                      "div": 24,
+                                      "num_date": {
+                                        "value": 2026.18
+                                      },
+                                      "derived_haplotype": {
+                                        "value": "E:V152I,R205K"
+                                      },
+                                      "subclade": {
+                                        "value": "E"
+                                      },
+                                      "strain_type": {
+                                        "value": "circulating_2026to2027"
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "V152I"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: V152I"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "name": "A/Nebraska/34/2026",
+                                    "node_attrs": {
+                                      "div": 23,
+                                      "num_date": {
+                                        "value": 2026.16
+                                      },
+                                      "derived_haplotype": {
+                                        "value": "E:R205K"
+                                      },
+                                      "subclade": {
+                                        "value": "E"
+                                      },
+                                      "strain_type": {
+                                        "value": "circulating_2026to2027"
+                                      }
+                                    },
+                                    "branch_attrs": {}
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "name": "NODE_0000003",
+                            "node_attrs": {
+                              "div": 21,
+                              "num_date": {
+                                "value": 2025.493
+                              }
+                            },
+                            "branch_attrs": {},
+                            "children": [
+                              {
+                                "name": "A/Lisbon/194/2026",
+                                "node_attrs": {
+                                  "div": 23,
+                                  "num_date": {
+                                    "value": 2026.1
+                                  },
+                                  "derived_haplotype": {
+                                    "value": "E:S128P,N130K,D139N"
+                                  },
+                                  "subclade": {
+                                    "value": "E"
+                                  },
+                                  "strain_type": {
+                                    "value": "circulating_2026to2027"
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "S128P",
+                                      "N130K"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: S128P, N130K"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "NODE_0000009",
+                                "node_attrs": {
+                                  "div": 22,
+                                  "num_date": {
+                                    "value": 2025.83
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "V234L"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: V234L"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "name": "A/Ohio/49/2026",
+                                    "node_attrs": {
+                                      "div": 23,
+                                      "num_date": {
+                                        "value": 2026.27
+                                      },
+                                      "derived_haplotype": {
+                                        "value": "E:D139N,L176M,V234L"
+                                      },
+                                      "subclade": {
+                                        "value": "E"
+                                      },
+                                      "strain_type": {
+                                        "value": "circulating_2026to2027"
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "L176M"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: L176M"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "name": "A/Zambia/9-NIC-258/2026",
+                                    "node_attrs": {
+                                      "div": 25,
+                                      "num_date": {
+                                        "value": 2026.63
+                                      },
+                                      "derived_haplotype": {
+                                        "value": "E:N130S,V234L,HA2_E57G"
+                                      },
+                                      "subclade": {
+                                        "value": "E"
+                                      },
+                                      "strain_type": {
+                                        "value": "circulating_2026to2027"
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "N130S",
+                                          "N139D"
+                                        ],
+                                        "HA2": [
+                                          "E57G"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: N130S, N139D; HA2: E57G"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "name": "NODE_0000012",
+                                "node_attrs": {
+                                  "div": 21,
+                                  "num_date": {
+                                    "value": 2025.686
+                                  }
+                                },
+                                "branch_attrs": {},
+                                "children": [
+                                  {
+                                    "name": "NODE_0000013",
+                                    "node_attrs": {
+                                      "div": 21,
+                                      "num_date": {
+                                        "value": 2025.991
+                                      }
+                                    },
+                                    "branch_attrs": {},
+                                    "children": [
+                                      {
+                                        "name": "A/England/1962657/2026",
+                                        "node_attrs": {
+                                          "div": 22,
+                                          "num_date": {
+                                            "value": 2026.32
+                                          },
+                                          "derived_haplotype": {
+                                            "value": "E:A135S,D139N"
+                                          },
+                                          "subclade": {
+                                            "value": "E"
+                                          },
+                                          "strain_type": {
+                                            "value": "circulating_2026to2027"
+                                          }
+                                        },
+                                        "branch_attrs": {
+                                          "mutations": {
+                                            "HA1": [
+                                              "A135S"
+                                            ]
+                                          },
+                                          "labels": {
+                                            "aa": "HA1: A135S"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "name": "NODE_0000014",
+                                        "node_attrs": {
+                                          "div": 21,
+                                          "num_date": {
+                                            "value": 2026.041
+                                          }
+                                        },
+                                        "branch_attrs": {},
+                                        "children": [
+                                          {
+                                            "name": "A/India_PUN/NIV_26_1111/2026",
+                                            "node_attrs": {
+                                              "div": 22,
+                                              "num_date": {
+                                                "value": 2026.37
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:S137Y,D139N"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "S137Y"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: S137Y"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "name": "A/BritishColumbia/RV00022-26/2025",
+                                            "node_attrs": {
+                                              "div": 21,
+                                              "num_date": {
+                                                "value": 2026.3
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:D139N"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {}
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "name": "NODE_0000001",
+                                    "node_attrs": {
+                                      "div": 22,
+                                      "num_date": {
+                                        "value": 2026.015
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "S157L"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: S157L"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "name": "NODE_0000000",
+                                        "node_attrs": {
+                                          "div": 25,
+                                          "num_date": {
+                                            "value": 2026.51
+                                          }
+                                        },
+                                        "branch_attrs": {
+                                          "mutations": {
+                                            "HA1": [
+                                              "S190G",
+                                              "L314M"
+                                            ],
+                                            "HA2": [
+                                              "T147I"
+                                            ]
+                                          },
+                                          "labels": {
+                                            "aa": "HA1: S190G, L314M; HA2: T147I"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "name": "A/Alaska/39/2026",
+                                            "node_attrs": {
+                                              "div": 25,
+                                              "num_date": {
+                                                "value": 2026.51
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:D139N,S157L,S190G,L314M,HA2_T147I"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {}
+                                          },
+                                          {
+                                            "name": "A/CostaRica/INC-2752-904807/2026",
+                                            "node_attrs": {
+                                              "div": 26,
+                                              "num_date": {
+                                                "value": 2026.76
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:D139N,V152I,S157L,S190G,L314M,HA2_T147I"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "V152I"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: V152I"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "name": "NODE_0000018",
+                                        "node_attrs": {
+                                          "div": 22,
+                                          "num_date": {
+                                            "value": 2026.451
+                                          }
+                                        },
+                                        "branch_attrs": {},
+                                        "children": [
+                                          {
+                                            "name": "A/INDIA/JIPMER/RVS/2327a/2026",
+                                            "node_attrs": {
+                                              "div": 22,
+                                              "num_date": {
+                                                "value": 2026.78
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:D139N,S157L"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {}
+                                          },
+                                          {
+                                            "name": "A/England/2074373/2026",
+                                            "node_attrs": {
+                                              "div": 23,
+                                              "num_date": {
+                                                "value": 2026.78
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:D139N,S157L,I166F"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "I166F"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: I166F"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "name": "NODE_0000023",
+                                "node_attrs": {
+                                  "div": 22,
+                                  "num_date": {
+                                    "value": 2025.603
+                                  }
+                                },
+                                "branch_attrs": {
+                                  "mutations": {
+                                    "HA1": [
+                                      "G155E"
+                                    ]
+                                  },
+                                  "labels": {
+                                    "aa": "HA1: G155E"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "name": "NODE_0000024",
+                                    "node_attrs": {
+                                      "div": 23,
+                                      "num_date": {
+                                        "value": 2025.883
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "A141S"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: A141S"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "name": "A/Ontario/PHL202600671/2026",
+                                        "node_attrs": {
+                                          "div": 23,
+                                          "num_date": {
+                                            "value": 2026.76
+                                          },
+                                          "derived_haplotype": {
+                                            "value": "E.1:A141S"
+                                          },
+                                          "subclade": {
+                                            "value": "E.1"
+                                          },
+                                          "strain_type": {
+                                            "value": "circulating_2026to2027"
+                                          }
+                                        },
+                                        "branch_attrs": {}
+                                      },
+                                      {
+                                        "name": "A/StPetersburg/RII-MH290290S/2026",
+                                        "node_attrs": {
+                                          "div": 26,
+                                          "num_date": {
+                                            "value": 2026.34
+                                          },
+                                          "derived_haplotype": {
+                                            "value": "E:D139N,A141S,HA2_V91I,HA2_Q125S"
+                                          },
+                                          "subclade": {
+                                            "value": "E"
+                                          },
+                                          "strain_type": {
+                                            "value": "circulating_2026to2027"
+                                          }
+                                        },
+                                        "branch_attrs": {
+                                          "mutations": {
+                                            "HA1": [
+                                              "E155G"
+                                            ],
+                                            "HA2": [
+                                              "V91I",
+                                              "Q125S"
+                                            ]
+                                          },
+                                          "labels": {
+                                            "aa": "HA1: E155G; HA2: V91I, Q125S"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "name": "NODE_0000026",
+                                    "node_attrs": {
+                                      "div": 23,
+                                      "num_date": {
+                                        "value": 2025.663
+                                      }
+                                    },
+                                    "branch_attrs": {
+                                      "mutations": {
+                                        "HA1": [
+                                          "N139D"
+                                        ]
+                                      },
+                                      "labels": {
+                                        "aa": "HA1: N139D"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "name": "A/Catalonia/NSVH151086316/2026",
+                                        "node_attrs": {
+                                          "div": 24,
+                                          "num_date": {
+                                            "value": 2026.76
+                                          },
+                                          "derived_haplotype": {
+                                            "value": "E:D139T,G155E"
+                                          },
+                                          "subclade": {
+                                            "value": "E"
+                                          },
+                                          "strain_type": {
+                                            "value": "circulating_2026to2027"
+                                          }
+                                        },
+                                        "branch_attrs": {
+                                          "mutations": {
+                                            "HA1": [
+                                              "D139T"
+                                            ]
+                                          },
+                                          "labels": {
+                                            "aa": "HA1: D139T"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "name": "NODE_0000027",
+                                        "node_attrs": {
+                                          "div": 23,
+                                          "num_date": {
+                                            "value": 2025.71
+                                          }
+                                        },
+                                        "branch_attrs": {},
+                                        "children": [
+                                          {
+                                            "name": "A/Indonesia/BIOKES-FLU260328/2026",
+                                            "node_attrs": {
+                                              "div": 25,
+                                              "num_date": {
+                                                "value": 2026.67
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:G155E,S157L,D274N"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "S157L",
+                                                  "D274N"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: S157L, D274N"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "name": "A/Norway/9556/2025",
+                                            "node_attrs": {
+                                              "div": 23,
+                                              "num_date": {
+                                                "value": 2025.71
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:G155E"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {}
+                                          },
+                                          {
+                                            "name": "A/Darwin/177/2026",
+                                            "node_attrs": {
+                                              "div": 26,
+                                              "num_date": {
+                                                "value": 2026.66
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:N84K,N130H,G155E,T186A"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "N84K",
+                                                  "N130H",
+                                                  "T186A"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: N84K, N130H, T186A"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "name": "A/Ontario/PHL202600571/2026",
+                                            "node_attrs": {
+                                              "div": 24,
+                                              "num_date": {
+                                                "value": 2026.75
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E:G155E,K156R"
+                                              },
+                                              "subclade": {
+                                                "value": "E"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "K156R"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: K156R"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "name": "NODE_0000025",
+                                    "node_attrs": {
+                                      "div": 22,
+                                      "num_date": {
+                                        "value": 2025.922
+                                      }
+                                    },
+                                    "branch_attrs": {},
+                                    "children": [
+                                      {
+                                        "name": "A/England/2047405/2026",
+                                        "node_attrs": {
+                                          "div": 24,
+                                          "num_date": {
+                                            "value": 2026.78
+                                          },
+                                          "derived_haplotype": {
+                                            "value": "E.1:K153R,V321I"
+                                          },
+                                          "subclade": {
+                                            "value": "E.1"
+                                          },
+                                          "strain_type": {
+                                            "value": "circulating_2026to2027"
+                                          }
+                                        },
+                                        "branch_attrs": {
+                                          "mutations": {
+                                            "HA1": [
+                                              "K153R",
+                                              "V321I"
+                                            ]
+                                          },
+                                          "labels": {
+                                            "aa": "HA1: K153R, V321I"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "name": "NODE_0000028",
+                                        "node_attrs": {
+                                          "div": 22,
+                                          "num_date": {
+                                            "value": 2025.923
+                                          }
+                                        },
+                                        "branch_attrs": {},
+                                        "children": [
+                                          {
+                                            "name": "A/HongKong/HKU-261110-051/2026",
+                                            "node_attrs": {
+                                              "div": 24,
+                                              "num_date": {
+                                                "value": 2026.79
+                                              },
+                                              "derived_haplotype": {
+                                                "value": "E.1:N130S,HA2_V55I"
+                                              },
+                                              "subclade": {
+                                                "value": "E.1"
+                                              },
+                                              "strain_type": {
+                                                "value": "circulating_2026to2027"
+                                              }
+                                            },
+                                            "branch_attrs": {
+                                              "mutations": {
+                                                "HA1": [
+                                                  "N130S"
+                                                ],
+                                                "HA2": [
+                                                  "V55I"
+                                                ]
+                                              },
+                                              "labels": {
+                                                "aa": "HA1: N130S; HA2: V55I"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "name": "NODE_0000029",
+                                            "node_attrs": {
+                                              "div": 22,
+                                              "num_date": {
+                                                "value": 2025.925
+                                              }
+                                            },
+                                            "branch_attrs": {},
+                                            "children": [
+                                              {
+                                                "name": "NODE_0000030",
+                                                "node_attrs": {
+                                                  "div": 22,
+                                                  "num_date": {
+                                                    "value": 2025.927
+                                                  }
+                                                },
+                                                "branch_attrs": {},
+                                                "children": [
+                                                  {
+                                                    "name": "NODE_0000036",
+                                                    "node_attrs": {
+                                                      "div": 23,
+                                                      "num_date": {
+                                                        "value": 2026.382
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "Q54H"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: Q54H"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "name": "A/Bangkok/P2573/2026",
+                                                        "node_attrs": {
+                                                          "div": 24,
+                                                          "num_date": {
+                                                            "value": 2026.75
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.2:S71F"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.2"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "S71F"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: S71F"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "name": "A/Bangkok/P3342/2026",
+                                                        "node_attrs": {
+                                                          "div": 24,
+                                                          "num_date": {
+                                                            "value": 2026.56
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.2:D168E"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.2"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "D168E"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: D168E"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "name": "A/HongKong/GIHSN-HKU-260703-002/2026",
+                                                        "node_attrs": {
+                                                          "div": 23,
+                                                          "num_date": {
+                                                            "value": 2026.83
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.2"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.2"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {}
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "name": "NODE_0000033",
+                                                    "node_attrs": {
+                                                      "div": 22,
+                                                      "num_date": {
+                                                        "value": 2025.929
+                                                      }
+                                                    },
+                                                    "branch_attrs": {},
+                                                    "children": [
+                                                      {
+                                                        "name": "NODE_0000032",
+                                                        "node_attrs": {
+                                                          "div": 23,
+                                                          "num_date": {
+                                                            "value": 2026.387
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "S190I"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: S190I"
+                                                          }
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "name": "A/BritishColumbia/RV04967-26/2026",
+                                                            "node_attrs": {
+                                                              "div": 24,
+                                                              "num_date": {
+                                                                "value": 2026.73
+                                                              },
+                                                              "derived_haplotype": {
+                                                                "value": "E.1:S190R"
+                                                              },
+                                                              "subclade": {
+                                                                "value": "E.1"
+                                                              },
+                                                              "strain_type": {
+                                                                "value": "circulating_2026to2027"
+                                                              }
+                                                            },
+                                                            "branch_attrs": {
+                                                              "mutations": {
+                                                                "HA1": [
+                                                                  "I190R"
+                                                                ]
+                                                              },
+                                                              "labels": {
+                                                                "aa": "HA1: I190R"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "name": "A/Indonesia/BIOKES-FLU260293/2026",
+                                                            "node_attrs": {
+                                                              "div": 23,
+                                                              "num_date": {
+                                                                "value": 2026.65
+                                                              },
+                                                              "derived_haplotype": {
+                                                                "value": "E.1:S190I"
+                                                              },
+                                                              "subclade": {
+                                                                "value": "E.1"
+                                                              },
+                                                              "strain_type": {
+                                                                "value": "circulating_2026to2027"
+                                                              }
+                                                            },
+                                                            "branch_attrs": {}
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "name": "NODE_0000035",
+                                                        "node_attrs": {
+                                                          "div": 22,
+                                                          "num_date": {
+                                                            "value": 2025.93
+                                                          }
+                                                        },
+                                                        "branch_attrs": {},
+                                                        "children": [
+                                                          {
+                                                            "name": "A/Indonesia/BIOKES-FLU260457/2026",
+                                                            "node_attrs": {
+                                                              "div": 23,
+                                                              "num_date": {
+                                                                "value": 2026.72
+                                                              },
+                                                              "derived_haplotype": {
+                                                                "value": "E.1:P271S"
+                                                              },
+                                                              "subclade": {
+                                                                "value": "E.1"
+                                                              },
+                                                              "strain_type": {
+                                                                "value": "circulating_2026to2027"
+                                                              }
+                                                            },
+                                                            "branch_attrs": {
+                                                              "mutations": {
+                                                                "HA1": [
+                                                                  "P271S"
+                                                                ]
+                                                              },
+                                                              "labels": {
+                                                                "aa": "HA1: P271S"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "name": "A/BritishColumbia/RV05508-25/2025",
+                                                            "node_attrs": {
+                                                              "div": 22,
+                                                              "num_date": {
+                                                                "value": 2025.93
+                                                              },
+                                                              "derived_haplotype": {
+                                                                "value": "E:D139N,G155E"
+                                                              },
+                                                              "subclade": {
+                                                                "value": "E"
+                                                              },
+                                                              "strain_type": {
+                                                                "value": "circulating_2026to2027"
+                                                              }
+                                                            },
+                                                            "branch_attrs": {}
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "name": "NODE_0000039",
+                                                "node_attrs": {
+                                                  "div": 23,
+                                                  "num_date": {
+                                                    "value": 2026.345
+                                                  }
+                                                },
+                                                "branch_attrs": {
+                                                  "mutations": {
+                                                    "HA1": [
+                                                      "V152I"
+                                                    ]
+                                                  },
+                                                  "labels": {
+                                                    "aa": "HA1: V152I"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "name": "A/Singapore/GP08658/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.78
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:I166T"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "I166T"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: I166T"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/HongKong/HKU-261110-057/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.79
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:S157T"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "S157T"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: S157T"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/SouthAustralia/2623812428/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.65
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:K156R"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "K156R"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: K156R"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/Utah/62/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.65
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:A141E"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "A141E"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: A141E"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/California/51/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.77
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:D129N"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "D129N"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: D129N"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/Italy/USAFSAM-18310/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.78
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:H138Q"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "H138Q"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: H138Q"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "A/Washington/UW-06907/2026",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.68
+                                                      },
+                                                      "derived_haplotype": {
+                                                        "value": "E.3:Q223K"
+                                                      },
+                                                      "subclade": {
+                                                        "value": "E.3"
+                                                      },
+                                                      "strain_type": {
+                                                        "value": "circulating_2026to2027"
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "Q223K"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: Q223K"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "NODE_0000040",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.551
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "E235K"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: E235K"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "name": "A/Oman/CPHL_5265194/2026",
+                                                        "node_attrs": {
+                                                          "div": 24,
+                                                          "num_date": {
+                                                            "value": 2026.73
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E:D139N,V152I,G155E,E235K"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {}
+                                                      },
+                                                      {
+                                                        "name": "A/PaisVasco/97009241/2026",
+                                                        "node_attrs": {
+                                                          "div": 25,
+                                                          "num_date": {
+                                                            "value": 2026.68
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.1:E235K"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.1"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "I152V"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: I152V"
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "name": "NODE_0000043",
+                                                    "node_attrs": {
+                                                      "div": 24,
+                                                      "num_date": {
+                                                        "value": 2026.505
+                                                      }
+                                                    },
+                                                    "branch_attrs": {
+                                                      "mutations": {
+                                                        "HA1": [
+                                                          "D274N"
+                                                        ]
+                                                      },
+                                                      "labels": {
+                                                        "aa": "HA1: D274N"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "name": "A/Maldives/3153/2026",
+                                                        "node_attrs": {
+                                                          "div": 25,
+                                                          "num_date": {
+                                                            "value": 2026.61
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.3:S190R,D274N"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.3"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "S190R"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: S190R"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "name": "A/Netherlands/10493/2026",
+                                                        "node_attrs": {
+                                                          "div": 24,
+                                                          "num_date": {
+                                                            "value": 2026.66
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.3:D274N"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.3"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {}
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "name": "NODE_0000034",
+                                                    "node_attrs": {
+                                                      "div": 23,
+                                                      "num_date": {
+                                                        "value": 2026.471
+                                                      }
+                                                    },
+                                                    "branch_attrs": {},
+                                                    "children": [
+                                                      {
+                                                        "name": "A/Tasmania/189/2026",
+                                                        "node_attrs": {
+                                                          "div": 24,
+                                                          "num_date": {
+                                                            "value": 2026.8
+                                                          },
+                                                          "derived_haplotype": {
+                                                            "value": "E.3:S190R"
+                                                          },
+                                                          "subclade": {
+                                                            "value": "E.3"
+                                                          },
+                                                          "strain_type": {
+                                                            "value": "circulating_2026to2027"
+                                                          }
+                                                        },
+                                                        "branch_attrs": {
+                                                          "mutations": {
+                                                            "HA1": [
+                                                              "S190R"
+                                                            ]
+                                                          },
+                                                          "labels": {
+                                                            "aa": "HA1: S190R"
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "name": "NODE_0000041",
+                                                        "node_attrs": {
+                                                          "div": 23,
+                                                          "num_date": {
+                                                            "value": 2026.483
+                                                          }
+                                                        },
+                                                        "branch_attrs": {},
+                                                        "children": [
+                                                          {
+                                                            "name": "A/Netherlands/5139/2026",
+                                                            "node_attrs": {
+                                                              "div": 24,
+                                                              "num_date": {
+                                                                "value": 2026.81
+                                                              },
+                                                              "derived_haplotype": {
+                                                                "value": "E.3:R205K"
+                                                              },
+                                                              "subclade": {
+                                                                "value": "E.3"
+                                                              },
+                                                              "strain_type": {
+                                                                "value": "circulating_2026to2027"
+                                                              }
+                                                            },
+                                                            "branch_attrs": {
+                                                              "mutations": {
+                                                                "HA1": [
+                                                                  "R205K"
+                                                                ]
+                                                              },
+                                                              "labels": {
+                                                                "aa": "HA1: R205K"
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "name": "NODE_0000042",
+                                                            "node_attrs": {
+                                                              "div": 23,
+                                                              "num_date": {
+                                                                "value": 2026.493
+                                                              }
+                                                            },
+                                                            "branch_attrs": {},
+                                                            "children": [
+                                                              {
+                                                                "name": "A/HongKong/GIHSN-HKU-261106-016/2026",
+                                                                "node_attrs": {
+                                                                  "div": 24,
+                                                                  "num_date": {
+                                                                    "value": 2026.82
+                                                                  },
+                                                                  "derived_haplotype": {
+                                                                    "value": "E.3:N130K"
+                                                                  },
+                                                                  "subclade": {
+                                                                    "value": "E.3"
+                                                                  },
+                                                                  "strain_type": {
+                                                                    "value": "circulating_2026to2027"
+                                                                  }
+                                                                },
+                                                                "branch_attrs": {
+                                                                  "mutations": {
+                                                                    "HA1": [
+                                                                      "N130K"
+                                                                    ]
+                                                                  },
+                                                                  "labels": {
+                                                                    "aa": "HA1: N130K"
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "name": "A/Sydney/352/2026",
+                                                                "node_attrs": {
+                                                                  "div": 23,
+                                                                  "num_date": {
+                                                                    "value": 2026.63
+                                                                  },
+                                                                  "derived_haplotype": {
+                                                                    "value": "E.3"
+                                                                  },
+                                                                  "subclade": {
+                                                                    "value": "E.3"
+                                                                  },
+                                                                  "strain_type": {
+                                                                    "value": "circulating_2026to2027"
+                                                                  }
+                                                                },
+                                                                "branch_attrs": {}
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "root_sequence": {
+    "nuc": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "HA1": "DTLCIGYHANNSTDTVDTVLEKNVTVTHSVNLLEDKHNGKLCKLRGVAPLHLGKCNIAGWILGNPECESLSTARSWSYIVETSNSDNGTCYPGDFINYEELREQLSSVSSFERFEIFPKTSSWPNHDSDNGVTAACPHAGAKSFYKNLIWLVKKGKSYPKINQTYINDKGKEVLVLWGIHHPPTIADQQSLYQNADAYVFVGTSRYSKKFKPEIATRPKVRDQEGRMNYYWTLVEPGDKITFEATGNLVAPRYAFTMERDAGSGIIISDTPVHDCNTTCQTPEGAINTSLPFQNVHPITIGKCPKYVKSTKLRLATGLRNVPSIQSR",
+    "HA2": "GLFGAIAGFIEGGWTGMVDGWYGYHHQNEQGSGYAADLKSTQNAIDKITNKVNSVIEKMNTQFTAVGKEFNHLEKRIENLNKKVDDGFLDIWTYNAELLVLLENERTLDYHDSNVKNLYEKVRNQLKNNAKEIGNGCFEFYHKCDNTCMESVKNGTYDYPKYSEEAKLNREKIDGV"
+  }
+}

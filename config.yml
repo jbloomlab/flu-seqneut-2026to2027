@@ -1,0 +1,141 @@
+# Configuration for the top-level analysis of the 2026-2027 seqneut library.
+#
+# The library has been designed but not yet assayed, so this configuration covers only
+# the protein trees of the designed library (see `rules/trees.smk`). The trees display
+# no titers; the `titers` key of each tree is null, which `nextstrain-prot-titers-tree`
+# supports, and the titer-dependent keys are added once there is titer data to show.
+#
+# See the equivalent file in flu-seqneut-2026 for a worked example of every option,
+# including the titer configuration this one leaves out.
+#
+# This file is templated with YTE (https://yte-template-engine.github.io), which
+# `snakemake` applies when reading it: a `?`-prefixed value is a Python expression, and
+# `?for` generates one entry per iteration. The marker below turns that on.
+
+__use_yte__: true
+
+__variables__:
+  subtypes: [H3N2, H1N1]  # subtypes of strains; emitted as `subtypes` below
+  repo_url: https://github.com/jbloomlab/flu-seqneut-2026to2027  # this project's GitHub repository
+
+subtypes: ?subtypes
+
+# `strain_type` given to the strains of this season's library, following the naming of
+# the earlier libraries (`circulating_2025`, `circulating_2025to2026`,
+# `circulating_2026`). Written into the viral-library CSV by
+# `data/viral_libraries/build-designed-library-csv.py`.
+circulating_strain_type: &circulating_strain_type circulating_2026to2027
+
+# The designed viral library, built by `data/viral_libraries/build-designed-library-csv.py`
+# and annotated by the nextclade script beside it, both run by hand. There is no "actual"
+# library yet: that records the library as sequenced after the plasmids are made, and the
+# order has not been submitted.
+viral_libraries:
+  designed: data/viral_libraries/flu-seqneut-2026to2027-barcode-to-strain-designed.csv
+
+# Which of `viral_libraries` the trees are built from.
+nextstrain-prot-titers-tree_viral_library: designed
+
+# Checks applied to each library in `viral_libraries`, one entry per library. See
+# `seqneut-pipeline/README.md` for what each check does.
+viral_library_validations:
+  designed:
+    columns:
+      barcode: {nulls: false, unique: barcode, matches: ['^[ACGT]{16}$']}
+      strain: {nulls: false, matches: ['^\S+$']}
+      subtype:
+        nulls: false
+        values: "?subtypes"
+      strain_type:
+        nulls: false
+        values: [vaccine, *circulating_strain_type]
+      vaccine_type:
+        nulls: true  # empty for a strain that is not a vaccine reference
+        values: [egg, cell]
+        non_null_when: {strain_type: vaccine}
+      passage_history_annotation:
+        nulls: true  # describes any construct, so not tied to `strain_type` above
+        values: [egg, cell, clinical_isolate]
+      subclade: {nulls: false}
+      derived_haplotype: {nulls: false, unique: strain}
+      genbank_accession: {nulls: false, matches: ['^\S+$']}
+      shortname_strain: {nulls: false, unique: strain}
+      # `shortname_barcoded_construct` is left unvalidated: some strains share one
+      # shortname across their barcodes, so it is neither unique per barcode nor
+      # constant per strain. `bloom_lab_plasmid_log_id` identifies a construct.
+      bloom_lab_plasmid_log_id: {nulls: false, unique: barcode}
+      library: {nulls: false}  # the library a construct was first built for
+      collection_date: {nulls: false, numeric: true}
+      nt_sequence_HA_ectodomain:
+        nulls: false
+        unique: strain
+        matches: ['^([ACGT]{3})+$']
+        translates_to: protein_sequence_HA_ectodomain
+      protein_sequence_HA_ectodomain:
+        nulls: false
+        unique: strain
+        matches: ['^[ACDEFGHIKLMNPQRSTVWY]+$']  # no ambiguities and no stop codons
+        by: subtype  # the ectodomain length and termini differ between the subtypes
+        groups:
+          H1N1:
+            length: {min: 500, max: 500}
+            matches: ['^CIGY', 'IDGV$']
+          H3N2:
+            length: {min: 501, max: 501}
+            matches: ['^Q[KN]IP', 'N[HN]RFQ$']
+
+# Residues prepended to each subtype's ectodomain sequences to align them with the
+# outgroup and the site-numbering map. The H1N1 constructs begin three residues into the
+# ectodomain, so those three are added back.
+nextstrain-prot-titers-tree_prefix_alignment:
+  H3N2: ""  # constructs start at ectodomain residue 1
+  H1N1: DTL  # constructs miss the first three ectodomain residues
+
+# One tree per subtype. Keys are passed through to `nextstrain-prot-titers-tree`, whose
+# README documents them.
+nextstrain-prot-titers-tree_config:
+  ?for subtype in subtypes:
+    ?subtype:
+      alignment: ?f"results/nextstrain-prot-titers-tree/{subtype}/alignment.fa"  # built by pipeline
+      metadata: ?f"results/nextstrain-prot-titers-tree/{subtype}/metadata.tsv"  # built by pipeline
+      outgroup: ?f"data/nextstrain-prot-titers-tree_data/{subtype}_outgroup.fa"
+      site_numbering_map: ?f"data/nextstrain-prot-titers-tree_data/{subtype}_site_numbering_map.tsv"
+      results_subdir: ?f"results/nextstrain-prot-titers-tree/{subtype}/pipeline_results"
+      auspice_json: ?f"auspice/flu-seqneut-2026to2027_{subtype}.json"
+      # No titers yet, so no measurements panel and no titer colorings. Set both this
+      # and `color_by_metadata_file` once there is titer data.
+      titers: null
+      color_by_metadata_file: null
+      metadata_columns:
+        - derived_haplotype
+      color_by_metadata:
+        strain_type: {}
+        subclade: {}
+      display_defaults:
+        color_by: subclade
+        distance_measure: div
+        branch_label: aa
+        tip_label: derived_haplotype
+      addtl_export_args:
+        title: ?f"HAs in the 2026-2027 seqneut library ({subtype})"
+        build-url: ?repo_url
+
+# --- Configuration for seqneut-pipeline -----------------------------------------------
+
+seqneut-pipeline: seqneut-pipeline
+
+description: |
+  ?f"""
+  # Near real-time data on the human neutralizing antibody landscape to influenza virus for the 2026-2027 season
+
+  Analysis by the [Bloom lab](https://jbloomlab.org/) of the HAs in the 2026-2027 seqneut
+  library. The library has been designed but not yet assayed, so what is documented here
+  is the designed library and the protein trees built from it.
+
+  The numerical data and computer code are at [{repo_url}]({repo_url})
+  """
+
+# No assays yet, so no neut standards are in use and there are no plates or sera. The
+# keys configuring curve fitting and serum QC are added with the first plates, as their
+# values are properties of those experiments.
+neut_standard_sets: {}

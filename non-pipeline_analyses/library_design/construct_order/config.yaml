@@ -64,6 +64,7 @@ collection_date_reference_files:
   - "data/manual_collection_dates.csv"
   - "data/flu-seqneut-2025to2026-barcode-to-strain-designed.csv"
   - "data/flu-seqneut-2025-barcode-to-strain_designed.csv"
+  - "data/flu-seqneut-2026-barcode-to-strain-designed.csv"
 
 # Existing vaccine-reference constructs to pull explicitly into the final library,
 # keyed on `protein_sequence_HA_ectodomain`. Each is carried in with the shortname,

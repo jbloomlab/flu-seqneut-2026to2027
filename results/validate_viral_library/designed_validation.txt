@@ -1,0 +1,79 @@
+=== schema ===
+   OK   all columns listed in `columns` are present                                                           (15 columns)
+
+=== summary of data/viral_libraries/flu-seqneut-2026to2027-barcode-to-strain-designed.csv ===
+208 barcodes for 140 strains
+
+  subtype  strains  barcodes
+    H3N2        86       126
+    H1N1        54        82
+
+  strain_type               strains  barcodes
+    vaccine                      14        36
+    circulating_2026to2027      126       172
+
+  vaccine_type  strains  barcodes
+    egg               6        14
+    cell              8        22
+
+  passage_history_annotation  strains  barcodes
+    egg                             6        14
+    cell                            8        22
+    clinical_isolate                0         0
+
+  column                          null  non-null  distinct  max per strain  checks
+  strain                             0       208       140               1  non-null; matches ^\S+$
+  subtype                            0       208         2               1  non-null; values ['H3N2', 'H1N1']
+  strain_type                        0       208         2               1  non-null; values ['vaccine', 'circulating_2026to2027']
+  vaccine_type                     172        36         2               1  nulls allowed; values ['egg', 'cell']; set when strain_type is vaccine
+  subclade                           0       208        18               1  non-null
+  derived_haplotype                  0       208       140               1  non-null; names one strain
+  genbank_accession                  0       208       140               1  non-null; matches ^\S+$
+  shortname_strain                   0       208       140               1  non-null; names one strain
+  shortname_barcoded_construct       0       208       195               3  NOT VALIDATED
+  bloom_lab_plasmid_log_id           0       208       208               4  non-null; distinct per row
+  passage_history_annotation       172        36         2               1  nulls allowed; values ['egg', 'cell', 'clinical_isolate']
+  barcode                            0       208       208               4  non-null; distinct per row; matches ^[ACGT]{16}$
+  collection_date                    0       208        76               1  non-null; a number
+  library                            0       208         7               1  non-null
+  nt_sequence_HA_ectodomain          0       208       140               1  non-null; names one strain; matches ^([ACGT]{3})+$; translates to protein_sequence_HA_ectodomain
+  protein_sequence_HA_ectodomain     0       208       140               1  non-null; names one strain; matches ^[ACDEFGHIKLMNPQRSTVWY]+$; further checks per subtype
+
+columns not listed in `viral_library_validations: columns`: ['shortname_barcoded_construct']
+
+=== columns ===
+   OK   columns declared non-null have no null values                                                         (13 columns)
+   OK   `subtype` holds only ['H3N2', 'H1N1']                                                                 (208 non-null rows)
+   OK   `strain_type` holds only ['vaccine', 'circulating_2026to2027']                                        (208 non-null rows)
+   OK   `vaccine_type` holds only ['egg', 'cell']                                                             (36 non-null rows)
+   OK   `vaccine_type` is set for exactly the rows with strain_type == vaccine                                (208 rows)
+   OK   `passage_history_annotation` holds only ['egg', 'cell', 'clinical_isolate']                           (36 non-null rows)
+
+=== numbers ===
+   OK   `collection_date` is a number                                                                         (208 non-null rows)
+      `collection_date` over 140 strains:  min 2019.76  median 2026.41  max 2026.83
+
+=== patterns ===
+   OK   `barcode` matches ^[ACGT]{16}$                                                                        (208 non-null rows)
+   OK   `strain` matches ^\S+$                                                                                (208 non-null rows)
+   OK   `genbank_accession` matches ^\S+$                                                                     (208 non-null rows)
+   OK   `nt_sequence_HA_ectodomain` matches ^([ACGT]{3})+$                                                    (208 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` matches ^[ACDEFGHIKLMNPQRSTVWY]+$                                    (208 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H1N1 matches ^CIGY                                  (82 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H1N1 matches IDGV$                                  (82 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H1N1 is 500 characters                              (82 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H3N2 matches ^Q[KN]IP                               (126 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H3N2 matches N[HN]RFQ$                              (126 non-null rows)
+   OK   `protein_sequence_HA_ectodomain` where subtype is H3N2 is 501 characters                              (126 non-null rows)
+
+=== uniqueness ===
+   OK   `barcode` is distinct in every row that sets it                                                       (208 non-null rows)
+   OK   each `derived_haplotype` value names one strain                                                       (140 distinct values)
+   OK   each `shortname_strain` value names one strain                                                        (140 distinct values)
+   OK   `bloom_lab_plasmid_log_id` is distinct in every row that sets it                                      (208 non-null rows)
+   OK   each `nt_sequence_HA_ectodomain` value names one strain                                               (140 distinct values)
+   OK   each `protein_sequence_HA_ectodomain` value names one strain                                          (140 distinct values)
+   OK   each strain has one set of values for all listed columns but ['barcode', 'bloom_lab_plasmid_log_id']  (140 strains)
+
+=== sequences ===
+   OK   `nt_sequence_HA_ectodomain` translates to `protein_sequence_HA_ectodomain`                            (208 rows setting both)
