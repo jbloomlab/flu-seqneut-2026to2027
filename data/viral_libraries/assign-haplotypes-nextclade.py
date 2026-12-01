@@ -11,8 +11,8 @@ first and bare, then HA2 mutations prefixed `HA2_` (e.g. `K:F192V,HA2_R32K`).
 The dataset is fetched without a tag, so each run uses the latest definitions, and the
 tag it resolved to is recorded in the provenance file.
 
-Run by hand from this directory, after the pipeline's `build_viral_library` rule has
-written the designed library; see README.md. Adapted from the equivalent script in
+Run by hand from this directory, after `build-designed-library-csv.py` has written the
+designed library; see README.md. Adapted from the equivalent script in
 flu-seqneut-2026.
 """
 

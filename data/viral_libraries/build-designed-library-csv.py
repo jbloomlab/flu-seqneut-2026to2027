@@ -96,6 +96,19 @@ MERGED_BACK_COLUMNS = [
     "nt_sequence_HA_ectodomain",
 ]
 
+# Columns that name something rather than measure it, read as strings so that an
+# all-digit barcode, accession, or plasmid id cannot be taken for a number.
+# `collection_date` is deliberately absent: it is a date and must stay numeric.
+IDENTIFIER_COLUMNS = [
+    "strain",
+    "barcode",
+    "genbank_accession",
+    "bloom_lab_plasmid_log_id",
+    "shortname",
+    "subclade",
+    "derived_haplotype",
+]
+
 # Strain-level metadata that must agree among a strain's barcoded constructs. The tree
 # is built from the protein sequence, so that one has to be single-valued; the
 # nucleotide sequence is deliberately absent, because a protein can be reached by
@@ -142,7 +155,7 @@ def build_viral_library(
     circulating_strain_type="circulating_2026to2027",
 ):
     """Write the designed viral-library CSV. See the module docstring."""
-    df = pd.read_csv(final_library)
+    df = pd.read_csv(final_library, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str))
     print(f"Read {len(df)} rows from {final_library}")
 
     # Drop provisional haplotypes: reconstructed, with no isolate and so no date.
@@ -163,7 +176,9 @@ def build_viral_library(
     # from different isolates in different earlier libraries. Only one of those plasmid
     # lineages is in this season's library; which one is recorded by hand, since the
     # sequences themselves do not say.
-    chosen = pd.read_csv(plasmid_lineage_choices)
+    chosen = pd.read_csv(
+        plasmid_lineage_choices, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str)
+    )
     unknown = set(chosen["bloom_lab_plasmid_log_id"]) - set(
         df["bloom_lab_plasmid_log_id"]
     )

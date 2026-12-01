@@ -19,7 +19,23 @@ sys.stdout = sys.stderr = open(snakemake.log[0], "w")
 subtypes = snakemake.params.subtypes
 prefix_alignment = snakemake.params.prefix_alignment
 
-viruses = pd.read_csv(snakemake.input.viral_libraries_csv)
+# Columns that name something are read as strings, so that an all-digit barcode,
+# accession, or plasmid id cannot be taken for a number. `collection_date` is
+# deliberately absent: the tree needs it as a number.
+identifier_columns = [
+    "strain",
+    "barcode",
+    "genbank_accession",
+    "bloom_lab_plasmid_log_id",
+    "shortname_strain",
+    "shortname_barcoded_construct",
+    "subclade",
+    "derived_haplotype",
+]
+viruses = pd.read_csv(
+    snakemake.input.viral_libraries_csv,
+    dtype=dict.fromkeys(identifier_columns, str),
+)
 print(f"Read {len(viruses)} constructs from {snakemake.input.viral_libraries_csv}")
 
 # The viral library has one row per barcoded construct, so a strain given more than one

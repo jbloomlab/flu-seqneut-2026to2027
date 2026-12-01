@@ -54,19 +54,15 @@ viral_library_validations:
         values: [egg, cell]
         non_null_when: {strain_type: vaccine}
       passage_history_annotation:
-        nulls: true  # recorded only for the vaccine references
-        values: [egg, cell]
-        non_null_when: {strain_type: vaccine}
+        nulls: true  # describes any construct, so not tied to `strain_type` above
+        values: [egg, cell, clinical_isolate]
       subclade: {nulls: false}
       derived_haplotype: {nulls: false, unique: strain}
       genbank_accession: {nulls: false, matches: ['^\S+$']}
       shortname_strain: {nulls: false, unique: strain}
-      # `shortname_barcoded_construct` is deliberately left unvalidated: the constructs
-      # carried forward from the 2023-2024 libraries predate the `_bc<n>` shortname
-      # convention, so several barcodes of a strain share one shortname, as in
-      # flu-seqneut-2026. That is neither unique per barcode nor constant per strain,
-      # the only two things this validation can express. `bloom_lab_plasmid_log_id`
-      # below is the column that does identify a construct.
+      # `shortname_barcoded_construct` is left unvalidated: some strains share one
+      # shortname across their barcodes, so it is neither unique per barcode nor
+      # constant per strain. `bloom_lab_plasmid_log_id` identifies a construct.
       bloom_lab_plasmid_log_id: {nulls: false, unique: barcode}
       library: {nulls: false}  # the library a construct was first built for
       collection_date: {nulls: false, numeric: true}
