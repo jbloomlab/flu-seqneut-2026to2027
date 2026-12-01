@@ -116,7 +116,7 @@ nextstrain-prot-titers-tree_config:
         strain_type: {}
         subclade: {}
       display_defaults:
-        color_by: strain_type
+        color_by: subclade
         distance_measure: div
         branch_label: aa
         tip_label: derived_haplotype
