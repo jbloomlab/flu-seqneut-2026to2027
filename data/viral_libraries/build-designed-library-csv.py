@@ -152,7 +152,7 @@ def build_viral_library(
     final_library,
     output,
     plasmid_lineage_choices,
-    circulating_strain_type="circulating_2026to2027",
+    circulating_strain_type,
 ):
     """Write the designed viral-library CSV. See the module docstring."""
     df = pd.read_csv(final_library, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str))

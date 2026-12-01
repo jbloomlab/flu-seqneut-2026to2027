@@ -5,7 +5,7 @@ It is built by [build-designed-library-csv.py](build-designed-library-csv.py) fr
 Provisional haplotypes are excluded: they have no deposited isolate, so no collection date exists for them, and they are not part of the library until an isolate turns up.
 
 One HA protein can have been built twice, from different isolates in different earlier libraries, giving a strain two plasmid lineages with synonymously different nucleotide sequences.
-Only one of those lineages is in this library, and the sequences do not say which, so the choice is recorded by hand in [plasmid_lineage_choices.csv](plasmid_lineage_choices.csv): one row per plasmid kept, naming it by `bloom_lab_plasmid_log_id`, with a `note` saying why.
+Only one of those lineages is in this library, and the sequences do not say which, so the choice is recorded by hand in [plasmid_lineage_choices.csv](plasmid_lineage_choices.csv): one row per plasmid kept, naming it by `bloom_lab_plasmid_log_id`, with a `note` recording which isolates the HA was built from and which lineage was chosen.
 An HA with more than one lineage and no row there is an error, as is a row naming a plasmid that is not in the construct order, so an unrecorded choice fails rather than being guessed.
 
 That analysis supplies *subclade* and *derived_haplotype* from hand-curated haplotype tables, which left some strains labelled with only a bare subclade.

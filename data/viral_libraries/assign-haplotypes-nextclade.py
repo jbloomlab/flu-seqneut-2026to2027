@@ -267,9 +267,8 @@ def report(strains, assigned, tags):
         )
     print()
 
-    # A duplicate now means two strains whose strain-derived ectodomain is identical
-    # across both HA1 and HA2, which is a stronger statement than under the previous
-    # HA1-only convention. Reported rather than raised, for a human to judge.
+    # A duplicate means two strains whose ectodomain is identical across both HA1 and
+    # HA2. Reported rather than raised, for a human to judge.
     counts = assigned["derived_haplotype"].value_counts()
     duplicated = counts[counts > 1]
     print(

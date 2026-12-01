@@ -66,11 +66,8 @@ print(f"{len(viruses)} strains after collapsing a strain's barcoded constructs")
 metadata_columns = [
     "strain",
     "strain_type",
-    "vaccine_type",
     "subclade",
     "derived_haplotype",
-    "genbank_accession",
-    "library",
     "date",
 ]
 
