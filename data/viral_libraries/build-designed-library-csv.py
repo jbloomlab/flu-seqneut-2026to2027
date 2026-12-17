@@ -24,6 +24,9 @@ the trees and the library validation need, so this script reshapes it:
 
 Provisional haplotypes are excluded. They have no deposited isolate, so no collection
 date exists for them, and they are not part of the library until an isolate turns up.
+Once one does, the plasmid is listed in `PROVISIONAL_PROMOTIONS` with the isolate's
+collection date and that construct is kept. Whether an isolate carrying the haplotype
+has been deposited cannot be derived from anything here, so it is recorded by hand.
 
 Where one HA protein was built twice, from different isolates in different earlier
 libraries, only one of the two plasmid lineages is in this season's library; the
@@ -63,6 +66,11 @@ FINAL_LIBRARY = (
 # Hand-recorded choice of plasmid lineage for an HA protein built more than once, as
 # `bloom_lab_plasmid_log_id` of each plasmid kept. See the module docstring.
 PLASMID_LINEAGE_CHOICES = "plasmid_lineage_choices.csv"
+
+# Provisional constructs for which an isolate carrying the haplotype has since been
+# deposited, as `bloom_lab_plasmid_log_id` plus that isolate's `collection_date`. See
+# the module docstring.
+PROVISIONAL_PROMOTIONS = "provisional_promotions.csv"
 
 # Output columns, in this order, matching the designed library of flu-seqneut-2026 plus
 # `library`, which records the library a carried-forward construct was first built for.
@@ -152,16 +160,58 @@ def build_viral_library(
     final_library,
     output,
     plasmid_lineage_choices,
+    provisional_promotions,
     circulating_strain_type,
 ):
     """Write the designed viral-library CSV. See the module docstring."""
     df = pd.read_csv(final_library, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str))
     print(f"Read {len(df)} rows from {final_library}")
 
-    # Drop provisional haplotypes: reconstructed, with no isolate and so no date.
+    # Drop provisional haplotypes: reconstructed, with no isolate and so no date. A
+    # provisional construct whose haplotype has since been seen in a deposited isolate is
+    # promoted instead, taking that isolate's collection date; the plasmid keeps the
+    # `_provisional` strain name it carries in the plasmid log and the GenBank files.
+    promotions = pd.read_csv(
+        provisional_promotions, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str)
+    )
     provisional = df["strain"].str.endswith("_provisional")
-    print(f"Excluding {provisional.sum()} provisional rows")
-    df = df[~provisional].copy()
+    promoted_ids = set(promotions["bloom_lab_plasmid_log_id"])
+
+    not_provisional = promoted_ids - set(
+        df.loc[provisional, "bloom_lab_plasmid_log_id"]
+    )
+    if not_provisional:
+        raise ValueError(
+            f"{provisional_promotions} names plasmids that are not provisional "
+            f"constructs of {final_library}: {sorted(not_provisional)}"
+        )
+    undated = promotions[promotions["collection_date"].isna()]
+    if len(undated):
+        raise ValueError(
+            f"{provisional_promotions} gives no `collection_date` for "
+            f"{undated['bloom_lab_plasmid_log_id'].tolist()}. A promoted construct takes "
+            "the collection date of the isolate that was deposited, which is the fact "
+            "that makes it promotable."
+        )
+
+    promoted = provisional & df["bloom_lab_plasmid_log_id"].isin(promoted_ids)
+    for _, row in df[promoted].iterrows():
+        print(
+            f"  promoting {row['strain']} ({row['bloom_lab_plasmid_log_id']}): an "
+            "isolate carrying this haplotype has been deposited"
+        )
+    print(
+        f"Excluding {(provisional & ~promoted).sum()} provisional rows, promoting "
+        f"{promoted.sum()}"
+    )
+    df = df[~provisional | promoted].copy()
+
+    # The promoted constructs are the only rows reaching here with no `collection_date`,
+    # since every other strain carries the date of its own isolate.
+    dates = promotions.set_index("bloom_lab_plasmid_log_id")["collection_date"]
+    df["collection_date"] = df["collection_date"].fillna(
+        df["bloom_lab_plasmid_log_id"].map(dates)
+    )
 
     # Collapse to one row per strain, checking the duplicates really are duplicates.
     for col in STRAIN_LEVEL_COLUMNS:
@@ -345,6 +395,7 @@ if __name__ == "__main__":
     build_viral_library(
         final_library=here / FINAL_LIBRARY,
         plasmid_lineage_choices=here / PLASMID_LINEAGE_CHOICES,
+        provisional_promotions=here / PROVISIONAL_PROMOTIONS,
         output=root
         / config["viral_libraries"][
             config["nextstrain-prot-titers-tree_viral_library"]
