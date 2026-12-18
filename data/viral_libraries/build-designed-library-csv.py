@@ -28,6 +28,14 @@ Once one does, the plasmid is listed in `PROVISIONAL_PROMOTIONS` with the isolat
 collection date and that construct is kept. Whether an isolate carrying the haplotype
 has been deposited cannot be derived from anything here, so it is recorded by hand.
 
+Constructs built for an earlier library can also be added to this one without being
+re-ordered, by listing their plasmids in `PAST_LIBRARY_CONSTRUCTS`. They are not in
+this season's design, so everything but the collection date is read from `CONSTRUCT_LOG`,
+the plasmid log that records every plasmid the lab has built. The date is stated in the
+file because the log does not have one for most older plasmids; where the log does have
+one, the two must agree, which is asserted. These strains get the
+`past_library_strain_type` of `config.yml` rather than its circulating type.
+
 Where one HA protein was built twice, from different isolates in different earlier
 libraries, only one of the two plasmid lineages is in this season's library; the
 constructs of the other are excluded rather than recorded here. Which lineage that is
@@ -71,6 +79,18 @@ PLASMID_LINEAGE_CHOICES = "plasmid_lineage_choices.csv"
 # deposited, as `bloom_lab_plasmid_log_id` plus that isolate's `collection_date`. See
 # the module docstring.
 PROVISIONAL_PROMOTIONS = "provisional_promotions.csv"
+
+# Plasmids from earlier libraries added to this one without being re-ordered, as
+# `bloom_lab_plasmid_log_id` plus `collection_date`. See the module docstring.
+PAST_LIBRARY_CONSTRUCTS = "past_library_constructs.csv"
+
+# The seqneut plasmid log, which records every plasmid the lab has built. It is the
+# source of everything but the collection date for a construct carried in from an
+# earlier library, since such a construct is not in this season's design.
+CONSTRUCT_LOG = (
+    "../../non-pipeline_analyses/library_design/construct_order/data"
+    "/2026-11-13_seqneut_construct_log.csv"
+)
 
 # Output columns, in this order, matching the designed library of flu-seqneut-2026 plus
 # `library`, which records the library a carried-forward construct was first built for.
@@ -156,12 +176,88 @@ def decimal_year(date):
     return round(ts.year + (ts - year_start) / (year_end - year_start), 2)
 
 
+def load_past_library_constructs(past_library_constructs, construct_log, final_library):
+    """Return the carried-in constructs, shaped like rows of the final library.
+
+    Everything but the collection date comes from the plasmid log, since a construct
+    built for an earlier library is not in this season's design. See the module
+    docstring.
+    """
+    listed = pd.read_csv(
+        past_library_constructs, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str)
+    )
+    if listed["bloom_lab_plasmid_log_id"].duplicated().any():
+        dups = listed.loc[
+            listed["bloom_lab_plasmid_log_id"].duplicated(), "bloom_lab_plasmid_log_id"
+        ].tolist()
+        raise ValueError(
+            f"{past_library_constructs} lists plasmids twice: {sorted(dups)}"
+        )
+    undated = listed[listed["collection_date"].isna()]
+    if len(undated):
+        raise ValueError(
+            f"{past_library_constructs} gives no `collection_date` for "
+            f"{undated['bloom_lab_plasmid_log_id'].tolist()}. The plasmid log has no "
+            "date for most older plasmids, so each carried-in construct states one."
+        )
+
+    # Checked before the plasmid log, so that a construct of this season's own design is
+    # reported as such rather than as one the log happens not to carry.
+    already = set(listed["bloom_lab_plasmid_log_id"]) & set(
+        final_library["bloom_lab_plasmid_log_id"]
+    )
+    if already:
+        raise ValueError(
+            f"{past_library_constructs} names plasmids that this season's design "
+            f"already contains, so they are not carried in: {sorted(already)}"
+        )
+
+    log = pd.read_csv(construct_log, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str))
+    unknown = set(listed["bloom_lab_plasmid_log_id"]) - set(
+        log["bloom_lab_plasmid_log_id"]
+    )
+    if unknown:
+        raise ValueError(
+            f"{past_library_constructs} names plasmids that are not in {construct_log}: "
+            f"{sorted(unknown)}"
+        )
+
+    carried = log[
+        log["bloom_lab_plasmid_log_id"].isin(listed["bloom_lab_plasmid_log_id"])
+    ]
+    carried = carried.merge(
+        listed, on="bloom_lab_plasmid_log_id", suffixes=("_log", "")
+    )
+
+    # The log carries a date for some plasmids. Where it does, it must agree with the
+    # stated one, so that a typo is caught rather than silently overriding the log.
+    both = carried[carried["collection_date_log"].notna()]
+    disagree = both[
+        both["collection_date_log"].map(decimal_year)
+        != both["collection_date"].map(decimal_year)
+    ]
+    if len(disagree):
+        raise ValueError(
+            "`collection_date` in "
+            f"{past_library_constructs} disagrees with {construct_log} for "
+            + ", ".join(
+                f"{r['bloom_lab_plasmid_log_id']} ({r['collection_date']} vs "
+                f"{r['collection_date_log']})"
+                for _, r in disagree.iterrows()
+            )
+        )
+    return carried.drop(columns=["collection_date_log"])
+
+
 def build_viral_library(
     final_library,
     output,
     plasmid_lineage_choices,
     provisional_promotions,
+    past_library_constructs,
+    construct_log,
     circulating_strain_type,
+    past_library_strain_type,
 ):
     """Write the designed viral-library CSV. See the module docstring."""
     df = pd.read_csv(final_library, dtype=dict.fromkeys(IDENTIFIER_COLUMNS, str))
@@ -212,6 +308,23 @@ def build_viral_library(
     df["collection_date"] = df["collection_date"].fillna(
         df["bloom_lab_plasmid_log_id"].map(dates)
     )
+
+    # Constructs built for an earlier library and added to this one without being
+    # re-ordered. They are appended before the strain-level checks below, so a carried-in
+    # construct is validated exactly like one from this season's design.
+    carried = load_past_library_constructs(past_library_constructs, construct_log, df)
+    carried_plasmid_ids = set(carried["bloom_lab_plasmid_log_id"])
+    if len(carried):
+        for strain, rows in carried.groupby("strain", sort=True):
+            print(
+                f"  carrying forward {strain} ({len(rows)} construct(s) from "
+                f"{sorted(rows['library'].unique())})"
+            )
+        print(
+            f"Carried {len(carried)} construct(s) of {carried['strain'].nunique()} "
+            f"strain(s) in from earlier libraries"
+        )
+        df = pd.concat([df, carried], ignore_index=True)
 
     # Collapse to one row per strain, checking the duplicates really are duplicates.
     for col in STRAIN_LEVEL_COLUMNS:
@@ -287,9 +400,19 @@ def build_viral_library(
     # the order while still being a circulating strain.
     # `annotation_file` only carries the strains that are vaccine references, so a
     # missing value means "not a vaccine" rather than "unknown".
+    # A construct carried in from an earlier library was selected for a past season, so
+    # it is neither a vaccine reference nor one of this season's circulating strains.
+    # The plasmid log writes `vaccine_annotation` as text, so compare against both forms.
     strains["strain_type"] = [
-        "vaccine" if is_vaccine is True else circulating_strain_type
-        for is_vaccine in strains["vaccine_annotation"]
+        (
+            "vaccine"
+            if is_vaccine is True or is_vaccine == "True"
+            else (past_library_strain_type if is_carried else circulating_strain_type)
+        )
+        for is_vaccine, is_carried in zip(
+            strains["vaccine_annotation"],
+            strains["bloom_lab_plasmid_log_id"].isin(carried_plasmid_ids),
+        )
     ]
     print(f"strain_type: {strains['strain_type'].value_counts().to_dict()}")
 
@@ -396,9 +519,12 @@ if __name__ == "__main__":
         final_library=here / FINAL_LIBRARY,
         plasmid_lineage_choices=here / PLASMID_LINEAGE_CHOICES,
         provisional_promotions=here / PROVISIONAL_PROMOTIONS,
+        past_library_constructs=here / PAST_LIBRARY_CONSTRUCTS,
+        construct_log=here / CONSTRUCT_LOG,
         output=root
         / config["viral_libraries"][
             config["nextstrain-prot-titers-tree_viral_library"]
         ],
         circulating_strain_type=config["circulating_strain_type"],
+        past_library_strain_type=config["past_library_strain_type"],
     )
