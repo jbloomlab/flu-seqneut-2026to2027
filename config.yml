@@ -26,6 +26,12 @@ subtypes: ?subtypes
 # `data/viral_libraries/build-designed-library-csv.py`.
 circulating_strain_type: &circulating_strain_type circulating_2026to2027
 
+# `strain_type` given to a construct carried in from an earlier library by
+# `data/viral_libraries/past_library_constructs.csv`. Such a strain was selected for a
+# past season, so it is neither a vaccine reference nor one of this season's
+# circulating selections.
+past_library_strain_type: &past_library_strain_type circulating_past
+
 # The designed viral library, built by `data/viral_libraries/build-designed-library-csv.py`
 # and annotated by the nextclade script beside it, both run by hand. There is no "actual"
 # library yet: that records the library as sequenced after the plasmids are made, and the
@@ -48,7 +54,7 @@ viral_library_validations:
         values: "?subtypes"
       strain_type:
         nulls: false
-        values: [vaccine, *circulating_strain_type]
+        values: [vaccine, *circulating_strain_type, *past_library_strain_type]
       vaccine_type:
         nulls: true  # empty for a strain that is not a vaccine reference
         values: [egg, cell]
