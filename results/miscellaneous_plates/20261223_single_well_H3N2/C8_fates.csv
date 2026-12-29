@@ -1,0 +1,8 @@
+fate,count
+invalid outer flank,4360641
+valid barcode,1393008
+unparseable barcode,98698
+low quality barcode,56215
+invalid barcode,23162
+read too short,0
+failed chastity filter,0
