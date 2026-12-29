@@ -198,11 +198,42 @@ analyze_pools:
   20261223_equal_vol_pool:
     analyze_by: strain
     miscellaneous_plates: [20261223_equal_vol_pool]
+    # Named so that the re-pooling rule, which reads this entry directly, finds the key.
+    addtl_viral_cols_to_show: []
     description: |
       A pool was made by adding equal volumes of the stock of every strain, and used to
       infect MDCK-SIAT1 cells over a serial dilution of the pool, with eight replicates.
       The barcodes were sequenced to determine the representation of each strain in the
       pool and the pool dilution (that is, the MOI) to use in the neutralization assays.
+
+# Re-pooling of pools in `analyze_pools`: the volumes that would balance an equal-volume
+# pool
+repool_pools:
+  20261223_equal_vol_pool:
+    pooled_by_equal_volume: true
+    # Strains below this fraction of an even share are left out of the re-pool; set low
+    # enough to keep A/Missouri/11/2025_egg, which is wanted despite its low titer.
+    low_titer_frac_of_even_share: 0.0005
+    excluded_strains:
+      - A/Indonesia/BIOKES-I-TNA-385/2026 # H3N2_38: its well carries H1N1_42 reads (contamination)
+      - A/Washington/UW-06907/2026 # stock too weak to balance within the stock on hand
+      - A/England/1923998/2026 # stock too weak to balance within the stock on hand
+
+# Planning of the trial re-pool, in
+# `non-pipeline_analyses/2026-12-29_trial_repool_from_equal_vol_pool`
+repool_planning:
+  # Volume of each strain's stock on hand, which bounds the largest pool
+  available_volume_per_strain: 1700
+  # A strain's share of the equal-volume pool, as a multiple of an even share, to use
+  # instead of what that pool measured. Not for a strain named in `excluded_strains`.
+  fold_of_even_share_overrides:
+    # Added to the library after the equal-volume pool was mixed, or never added to it:
+    # no reads. Estimated from its titer in the flu-seqneut-2026 pool (0.33x even there),
+    # calibrated on the 50 strains common to both pools; range 0.15-0.40.
+    A/Singapore/KK2768/2025: 0.269
+    # The equal-volume pool measured 0.0019; its single-well titer (0.11) calibrated on the
+    # 104 strains with both measurements gives 0.006 (range 0.003-0.012).
+    A/Missouri/11/2025_egg: 0.006
 
 # Infections in which each well was infected with a single strain of the library rather
 # than the pool, to check each stock for contamination and measure how well it grows.

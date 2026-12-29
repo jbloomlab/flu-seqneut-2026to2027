@@ -15,10 +15,12 @@ configfile: "config.yml"
 
 
 include: "seqneut-pipeline/seqneut-pipeline.smk"
+include: "rules/library_qc.smk"
 include: "rules/trees.smk"
 
 
 rule all:
     input:
         seqneut_pipeline_outputs,
+        library_qc_outputs,
         trees_outputs,

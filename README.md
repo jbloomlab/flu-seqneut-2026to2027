@@ -14,6 +14,8 @@ This repository will be updated as neutralization assays are run.
 
 - [results/pool_composition/](results/pool_composition) has how much of the equal-volume pool each strain makes up, and [results/single_well_infections/](results/single_well_infections) has the contamination and titer of each strain infected on its own. Their HTML reports are in the built documentation (see [Results](#results)).
 
+- [results/library_qc/](results/library_qc) has the volume of each strain to add to a re-pool that balances the equal-volume pool, and [non-pipeline_analyses/2026-12-29_trial_repool_from_equal_vol_pool](non-pipeline_analyses/2026-12-29_trial_repool_from_equal_vol_pool) turns that into the pipetting volumes of a trial re-pool.
+
 - [non-pipeline_analyses/library_design](non-pipeline_analyses/library_design) holds the design itself: which haplotypes were selected and why, and the ordered insert sequences.
 
 ## Past similar studies
@@ -99,6 +101,7 @@ The exception is that the Nextstrain tree JSONs are placed in [./auspice/](auspi
 The pipeline is specified in [Snakefile](Snakefile), which includes:
 
  - [seqneut-pipeline](https://github.com/jbloomlab/seqneut-pipeline): the core analysis, which with no neutralization plates yet configured validates the viral library, counts barcodes in the miscellaneous plates, analyzes the pool and single-well infections, and builds the documentation.
+ - [rules/library_qc.smk](rules/library_qc.smk): computes, with [scripts/repool_pool.py](scripts/repool_pool.py), the volumes that would balance a pool from its measured composition.
  - [rules/trees.smk](rules/trees.smk): builds Nextstrain trees showing the library in a phylogenetic context.
 
 ### Submodules
@@ -140,6 +143,8 @@ See the README in each of those subdirectories for details.
 
 [non-pipeline_analyses/library_design](non-pipeline_analyses/library_design) holds the design of this season's library, as two snakemake workflows run in sequence: `full_design` selects which HA haplotypes to include, and `construct_order` turns the selected strains into the insert sequences submitted for synthesis.
 Their committed results are the record of what was ordered.
+
+[non-pipeline_analyses/2026-12-29_trial_repool_from_equal_vol_pool](non-pipeline_analyses/2026-12-29_trial_repool_from_equal_vol_pool) plans the trial re-pool of the library, run by hand.
 
 ## License
 

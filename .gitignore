@@ -40,3 +40,4 @@ results/**
 !results/single_well_infections/*.csv
 
 !results/pool_composition/*.csv
+!results/library_qc/*.csv
