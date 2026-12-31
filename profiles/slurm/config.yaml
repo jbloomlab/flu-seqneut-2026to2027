@@ -1,0 +1,23 @@
+# Profile for running on the Fred Hutch SLURM cluster, submitting each job as its own
+# cluster job. Run with `snakemake --profile profiles/slurm`.
+#
+# Copied from `seqneut-pipeline`'s reference profile at
+# example/profiles/slurm/config.yaml; see that pipeline's README.
+
+executor: slurm
+
+# maximum jobs at once; suits the Fred Hutch cluster, so adjust for yours
+jobs: 200
+
+# for rules without their own `resources`; every rule is single-threaded
+default-resources:
+  mem_mb: 1024
+  runtime: 30
+
+software-deployment-method: conda
+
+# a shared filesystem can lag behind a job's exit
+latency-wait: 60
+
+rerun-incomplete: true
+keep-going: true

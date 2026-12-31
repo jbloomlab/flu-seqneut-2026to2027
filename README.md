@@ -50,6 +50,8 @@ flu-seqneut-2026to2027/
 ├── data/              # all input data
 ├── results/           # all output (key files tracked in git)
 ├── auspice/           # Nextstrain JSONs for the community build
+├── profiles/          # snakemake profiles, one per way of running
+├── run_Hutch_cluster.bash  # runs the pipeline on the Fred Hutch cluster
 └── non-pipeline_analyses/  # one-off analyses, not run by Snakefile
 ```
 The git submodules are described under [Submodules](#submodules) below.
@@ -135,6 +137,12 @@ Then to run the pipeline locally use:
 ```bash
 snakemake -j <num_cores> --software-deployment-method conda
 ```
+
+To run the pipeline on the Fred Hutch cluster using slurm, run:
+```bash
+sbatch run_Hutch_cluster.bash
+```
+That submits each job as its own cluster job, through the profile in [profiles/slurm](profiles/slurm).
 
 ## Non-pipeline analyses
 
