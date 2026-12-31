@@ -198,8 +198,6 @@ analyze_pools:
   20261223_equal_vol_pool:
     analyze_by: strain
     miscellaneous_plates: [20261223_equal_vol_pool]
-    # Named so that the re-pooling rule, which reads this entry directly, finds the key.
-    addtl_viral_cols_to_show: []
     description: |
       A pool was made by adding equal volumes of the stock of every strain, and used to
       infect MDCK-SIAT1 cells over a serial dilution of the pool, with eight replicates.

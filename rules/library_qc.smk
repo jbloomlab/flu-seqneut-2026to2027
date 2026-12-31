@@ -22,9 +22,6 @@ if _unknown_repools:
         f"`repool_pools` names {_unknown_repools}, which are not in `analyze_pools`"
     )
 
-# Place the pipeline's library QC reports ahead of this project's headings in the docs
-add_htmls_to_docs["Library quality-control"] = {}
-
 
 rule repool_pool:
     """Compute the re-pooling of a library pool from its measured composition."""
@@ -41,7 +38,10 @@ rule repool_pool:
         "../seqneut-pipeline/environment.yml"
     params:
         analyze_by=lambda wc: analyze_pools[wc.pool]["analyze_by"],
-        addtl_viral_cols=lambda wc: analyze_pools[wc.pool]["addtl_viral_cols_to_show"],
+        # Optional in `seqneut-pipeline`'s `analyze_pools`, which defaults it to empty.
+        addtl_viral_cols=lambda wc: analyze_pools[wc.pool].get(
+            "addtl_viral_cols_to_show", []
+        ),
         repool_config=lambda wc: repool_pools[wc.pool],
     script:
         "../scripts/repool_pool.py"
