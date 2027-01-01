@@ -1,0 +1,106 @@
+plate,well,expected_strain,n_expected_barcodes,discarded_reads,neut_standard_reads,expected_reads,other_library_reads,unmatched_near_expected_reads,unmatched_far_expected_reads,titer,too_shallow,titer_imprecise,flagged_other_library,flagged_unmatched,top_other_unit,top_other_unit_reads,top_other_unit_plate,top_other_unit_well,top_other_unit_wells_away,top_other_unit_wells_equally_near,top_other_unit_origin
+20261223_single_well_H1N1,A1,A/Netherlands/5139/2026,2,23844,174551,1330622,15,13975,246,7.623,False,False,False,False,A/SouthAfrica/NICD-R06415/2026,4,20261223_single_well_H3N2,A1,,,another plate here
+20261223_single_well_H1N1,B1,A/Bangkok/P2573/2026,1,11059,81693,609484,25,7127,151,7.461,False,False,False,False,A/BritishColumbia/RV04967-26/2026,22,20261223_single_well_H1N1,B2,1,1,1 well away
+20261223_single_well_H1N1,C1,A/Ontario/PHL202600571/2026,1,12519,93898,986354,17,23785,400,10.5,False,False,False,True,A/France/IDF-IPP01078/2026,7,20261223_single_well_H3N2,C1,,,another plate here
+20261223_single_well_H1N1,D1,A/Ohio/49/2026,1,22927,182995,986525,386,5003,251,5.391,False,False,False,False,A/Darwin/177/2026,381,20261223_single_well_H1N1,D3,2,1,2 wells away
+20261223_single_well_H1N1,A2,A/Maldives/3153/2026,1,15635,128075,1048335,43,10647,204,8.185,False,False,False,False,A/HongKong/HKU-261110-057/2026,33,20261223_single_well_H1N1,A3,1,1,1 well away
+20261223_single_well_H1N1,B2,A/BritishColumbia/RV04967-26/2026,1,47887,371895,732271,105,10177,435,1.969,False,False,False,False,A/Bangkok/P2573/2026,96,20261223_single_well_H1N1,B1,1,1,1 well away
+20261223_single_well_H1N1,C2,A/HongKong/GIHSN-HKU-260703-002/2026,1,28398,224717,1031213,7,12570,300,4.589,False,False,False,False,A/California/NIRC-IS-1167/2026,1,20261223_single_well_H3N2,C2,,,another plate here
+20261223_single_well_H1N1,D2,A/StPetersburg/RII-MH290290S/2026,1,27617,229005,1214657,3393,16287,432,5.304,False,False,False,False,A/Ohio/49/2026,3376,20261223_single_well_H1N1,D1,1,1,1 well away
+20261223_single_well_H1N1,A3,A/HongKong/HKU-261110-057/2026,2,21204,159317,1095433,7,9850,251,6.876,False,False,False,False,A/Netherlands/1089/2026,4,20261223_single_well_H3N2,A3,,,another plate here
+20261223_single_well_H1N1,B3,A/Indonesia/BIOKES-FLU260293/2026,1,34950,279104,1004909,7,7595,670,3.6,False,False,False,False,A/England/2047485/2026,3,20261223_single_well_H3N2,B3,,,another plate here
+20261223_single_well_H1N1,C3,A/England/1962657/2026,1,21118,161890,1336451,10,17529,303,8.255,False,False,False,False,A/NewYork/NIRC-IS-1108/2026,5,20261223_single_well_H3N2,C3,,,another plate here
+20261223_single_well_H1N1,D3,A/Darwin/177/2026,1,10556,83176,903937,4,8591,158,10.87,False,False,False,False,A/Indonesia/BIOKES-FLU260328/2026,1,20261223_single_well_H1N1,C8,5,1,over 2 wells away
+20261223_single_well_H1N1,A4,A/HongKong/GIHSN-HKU-261106-016/2026,2,29672,216677,1167034,14,9596,284,5.386,False,False,False,False,A/SouthAfrica/CHBAH-PET40158/2026,4,20261223_single_well_H3N2,A4,,,another plate here
+20261223_single_well_H1N1,B4,A/Italy/USAFSAM-18310/2026,1,9563,69781,1319721,10,12645,188,18.91,False,False,False,False,A/HongKong/GIHSN-HKU-261106-016/2026,2,20261223_single_well_H1N1,A4,1,1,1 well away
+20261223_single_well_H1N1,C4,A/Netherlands/1121/2026,1,13767,115319,1257690,7,12080,209,10.91,False,False,False,False,A/Texas/45/2026,2,20261223_single_well_H3N2,C4,,,another plate here
+20261223_single_well_H1N1,D4,A/Zambia/9-NIC-258/2026,1,21422,162526,1106523,7044,11245,295,6.808,False,False,True,False,A/Ohio/49/2026,4305,20261223_single_well_H1N1,D1,3,1,over 2 wells away
+20261223_single_well_H1N1,A5,A/Tasmania/189/2026,2,22379,170447,802475,12,6141,241,4.708,False,False,False,False,A/SouthAfrica/CHBAH-PET39963/2026,3,20261223_single_well_H3N2,A5,,,another plate here
+20261223_single_well_H1N1,B5,A/Alaska/39/2026,1,34059,278761,935646,14,12445,400,3.356,False,False,False,False,A/Wisconsin/588/2019,5,,,,,not assayed here
+20261223_single_well_H1N1,C5,A/Catalonia/NSVH151086316/2026,1,3904,29927,1331890,11,11778,100,44.5,False,False,False,False,A/Georgia/34/2026,6,20261223_single_well_H3N2,C5,,,another plate here
+20261223_single_well_H1N1,D5,D.3.1.1_N130K_D139N_G155E_provisional,1,18774,141991,1152541,11,5200,264,8.117,False,False,False,False,A/Missouri/11/2025_egg,3,20261223_single_well_H1N1,D10,5,1,over 2 wells away
+20261223_single_well_H1N1,A6,A/Netherlands/10493/2026,1,37095,285286,869123,6421,7192,463,3.046,False,False,True,False,A/HongKong/GIHSN-HKU-261106-016/2026,5710,20261223_single_well_H1N1,A4,2,1,2 wells away
+20261223_single_well_H1N1,B6,A/INDIA/JIPMER/RVS/2327a/2026,1,26634,200589,1368731,20,14632,252,6.824,False,False,False,False,A/Alaska/39/2026,15,20261223_single_well_H1N1,B5,1,1,1 well away
+20261223_single_well_H1N1,C6,A/India_PUN/NIV_26_1111/2026,1,14017,108947,1217283,9,14205,181,11.17,False,False,False,False,A/Perth/103/2026,2,20261223_single_well_H3N2,C6,,,another plate here
+20261223_single_well_H1N1,D6,A/South_Australia/2527003588/2025,2,10021,74096,1143695,3,13666,191,15.44,False,False,False,False,A/Netherlands/5139/2026,1,20261223_single_well_H1N1,A1,5,1,over 2 wells away
+20261223_single_well_H1N1,A7,A/Oman/CPHL_5265194/2026,2,28444,224571,1070033,12,12780,345,4.765,False,False,False,False,A/SouthAfrica/NICD-R04631/2026,6,20261223_single_well_H3N2,A7,,,another plate here
+20261223_single_well_H1N1,B7,A/England/2074373/2026,1,26468,193682,1186104,13,12852,271,6.124,False,False,False,False,A/Bangkok/P2323/2025,1,20261223_single_well_H1N1,D7,2,1,2 wells away
+20261223_single_well_H1N1,C7,A/CostaRica/INC-2752-904807/2026,1,67129,564994,937648,11,12220,649,1.66,False,False,False,False,A/Cuiaba/LEIAL8203/2026,3,20261223_single_well_H3N2,C7,,,another plate here
+20261223_single_well_H1N1,D7,A/Bangkok/P2323/2025,2,24346,184606,1330190,16,12685,315,7.206,False,False,False,False,A/Saopaulo/CEVI_2600625/2026,4,20261223_single_well_H3N2,D7,,,another plate here
+20261223_single_well_H1N1,A8,A/Singapore/GP08658/2026,2,13255,104606,1161794,8,11229,186,11.11,False,False,False,False,A/Norway/5194/2026,2,20261223_single_well_H3N2,A8,,,another plate here
+20261223_single_well_H1N1,B8,A/Ontario/PHL202600671/2026,1,14903,110983,1244185,10,12324,209,11.21,False,False,False,False,A/Valparaiso/30373/2026,2,20261223_single_well_H3N2,B8,,,another plate here
+20261223_single_well_H1N1,C8,A/Indonesia/BIOKES-FLU260328/2026,1,6095,48590,1398519,10,13283,132,28.78,False,False,False,False,A/HongKong/GIHSN-HKU-260413-002/2026,3,20261223_single_well_H3N2,C8,,,another plate here
+20261223_single_well_H1N1,D8,A/Croatia/10136RV/2023,2,6262,48502,1512549,12,17136,172,31.19,False,False,False,False,A/Ukraine/5822/2026,3,20261223_single_well_H3N2,D8,,,another plate here
+20261223_single_well_H1N1,A9,A/Utah/62/2026,2,25985,199711,1008684,6,11119,307,5.051,False,False,False,False,A/Colombia/ANT-LDSP16743/2026,1,20261223_single_well_H3N2,D4,,,another plate here
+20261223_single_well_H1N1,B9,A/PaisVasco/97009241/2026,1,20132,148121,1222865,18,44689,357,8.256,False,False,False,True,A/SouthAfrica/NICD-R04414/2026,4,20261223_single_well_H3N2,B9,,,another plate here
+20261223_single_well_H1N1,C9,A/HongKong/HKU-261110-051/2026,1,30637,247466,1079280,13,11995,359,4.361,False,False,False,False,A/Bahia/2530/2026,4,20261223_single_well_H3N2,C9,,,another plate here
+20261223_single_well_H1N1,D9,A/Thailand/8/2022,3,19453,139851,1112243,15,11866,275,7.953,False,False,False,False,A/Ghana/FS-26-2639/2026,7,20261223_single_well_H3N2,D9,,,another plate here
+20261223_single_well_H1N1,A10,A/California/51/2026,2,32503,232183,890611,6,11251,341,3.836,False,False,False,False,A/California/NIRC-IS-1179/2026,3,20261223_single_well_H3N2,A10,,,another plate here
+20261223_single_well_H1N1,B10,A/Indonesia/BIOKES-FLU260457/2026,1,45466,356564,1077368,10,9135,478,3.022,False,False,False,False,A/NakhonPhanom/P556/2026,3,20261223_single_well_H3N2,B10,,,another plate here
+20261223_single_well_H1N1,C10,A/England/2047405/2026,1,15770,123837,1283134,9,12245,212,10.36,False,False,False,False,A/Denmark/2047/2026,4,20261223_single_well_H3N2,C10,,,another plate here
+20261223_single_well_H1N1,D10,A/Missouri/11/2025_egg,2,160415,1317515,145996,14,12584,1195,0.1108,False,False,False,True,A/Paraguay/12615915/2026,3,20261223_single_well_H3N2,D10,,,another plate here
+20261223_single_well_H1N1,A11,A/Bangkok/P3342/2026,2,16606,118837,1117946,11,11370,230,9.407,False,False,False,False,A/Peru/HUA-INS-249/2026,4,20261223_single_well_H3N2,A11,,,another plate here
+20261223_single_well_H1N1,B11,A/England/1923998/2026,1,110805,893478,634237,11,12090,1023,0.7099,False,False,False,True,A/Auckland/21215/2026,4,20261223_single_well_H3N2,B11,,,another plate here
+20261223_single_well_H1N1,C11,A/Lisbon/194/2026,1,17232,131324,1075289,5,10504,228,8.188,False,False,False,False,A/NewSouthWales/2625816840/2026,2,20261223_single_well_H3N2,C11,,,another plate here
+20261223_single_well_H1N1,A12,A/SouthAustralia/2623812428/2026,2,28070,197841,949672,11,11240,303,4.8,False,False,False,False,A/Perth/19/2026,5,20261223_single_well_H3N2,A12,,,another plate here
+20261223_single_well_H1N1,B12,A/Washington/UW-06907/2026,1,19821,138862,28576,885116,1650,21476,0.2058,False,False,True,True,A/Ontario/PHL202600571/2026,817415,20261223_single_well_H1N1,C1,11,1,over 2 wells away
+20261223_single_well_H1N1,C12,A/France/ARA-RELAB-HCL026034086501/2026,1,23146,175592,1119140,6,12674,290,6.374,False,False,False,False,A/Victoria/2626715523/2026,4,20261223_single_well_H3N2,C12,,,another plate here
+20261223_single_well_H3N2,A1,A/SouthAfrica/NICD-R06415/2026,1,9873,76483,1350216,11,14253,155,17.65,False,False,False,False,A/Netherlands/5139/2026,4,20261223_single_well_H1N1,A1,,,another plate here
+20261223_single_well_H3N2,B1,A/NewSouthWales/2620116971/2026,1,2899,22898,686047,3,6589,81,29.96,False,False,False,False,A/Bangkok/P2573/2026,1,20261223_single_well_H1N1,B1,,,another plate here
+20261223_single_well_H3N2,C1,A/France/IDF-IPP01078/2026,1,27471,208785,1138341,11,11161,347,5.452,False,False,False,False,A/Ontario/PHL202600571/2026,3,20261223_single_well_H1N1,C1,,,another plate here
+20261223_single_well_H3N2,D1,A/Colombia/ANT-LDSP17095/2026,1,8856,78228,1157582,36,11493,156,14.8,False,False,False,False,A/Indonesia/BIOKES-I-TNA-385/2026,23,20261223_single_well_H3N2,D2,1,1,1 well away
+20261223_single_well_H3N2,E1,A/Netherlands/1001/2026,1,4250,32473,1095805,7,3942,81,33.75,False,False,False,False,A/Bahia/2530/2026,1,20261223_single_well_H3N2,C9,8,1,over 2 wells away
+20261223_single_well_H3N2,A2,A/HongKong/324/2026,2,4950,39674,960260,10,9152,113,24.2,False,False,False,False,A/Maldives/3153/2026,5,20261223_single_well_H1N1,A2,,,another plate here
+20261223_single_well_H3N2,B2,A/NovaScotia/26-046-02310/2026,1,6467,52481,887820,112,8561,127,16.92,False,False,False,False,A/NewSouthWales/2620116971/2026,99,20261223_single_well_H3N2,B1,1,1,1 well away
+20261223_single_well_H3N2,C2,A/California/NIRC-IS-1167/2026,1,22324,180842,991940,10,4945,223,5.485,False,False,False,False,A/HongKong/GIHSN-HKU-260703-002/2026,2,20261223_single_well_H1N1,C2,,,another plate here
+20261223_single_well_H3N2,D2,A/Indonesia/BIOKES-I-TNA-385/2026,1,9293,79672,836159,17,7963,349669,10.5,False,False,False,True,A/StPetersburg/RII-25-2321S/2025,4,,,,,not assayed here
+20261223_single_well_H3N2,E2,A/NewJersey/V26006506/2026,1,11973,100322,1223240,6,12297,178,12.19,False,False,False,False,A/Ghana/377/2026,1,20261223_single_well_H3N2,E10,8,1,over 2 wells away
+20261223_single_well_H3N2,A3,A/Netherlands/1089/2026,2,12370,97627,1113215,14,12195,177,11.4,False,False,False,False,A/SouthAfrica/NICD-R06415/2026,2,20261223_single_well_H3N2,A1,2,1,2 wells away
+20261223_single_well_H3N2,B3,A/England/2047485/2026,1,7401,58969,685415,10,21783,606,11.62,False,False,False,True,A/Norway/5339/2026,2,20261223_single_well_H3N2,B6,3,1,over 2 wells away
+20261223_single_well_H3N2,C3,A/NewYork/NIRC-IS-1108/2026,1,9280,75290,1262272,11,12559,152,16.77,False,False,False,False,A/England/1962657/2026,3,20261223_single_well_H1N1,C3,,,another plate here
+20261223_single_well_H3N2,D3,A/Paraguay/12613096/2026,1,38048,340901,568625,4,11240,466,1.668,False,False,False,True,A/France/ARA-RELAB-HCL026040797901/2026,1,20261223_single_well_H3N2,B7,4,1,over 2 wells away
+20261223_single_well_H3N2,E3,A/Bangladesh/icddrb-3260313038/2026,1,13037,107664,1457236,8,13698,177,13.54,False,False,False,False,A/Georgia/34/2026,2,20261223_single_well_H3N2,C5,2,1,2 wells away
+20261223_single_well_H3N2,A4,A/SouthAfrica/CHBAH-PET40158/2026,1,5931,50347,1143815,10,4533,143,22.72,False,False,False,False,A/Colombia/ANT-LDSP16743/2026,2,20261223_single_well_H3N2,D4,3,1,over 2 wells away
+20261223_single_well_H3N2,B4,A/Pernambuco/26885-IEC/2026,1,22030,178213,1004206,10,11440,270,5.635,False,False,False,False,A/Italy/USAFSAM-18310/2026,3,20261223_single_well_H1N1,B4,,,another plate here
+20261223_single_well_H3N2,C4,A/Texas/45/2026,1,5284,43084,1260540,12,11861,111,29.26,False,False,False,False,A/Netherlands/1089/2026,2,20261223_single_well_H3N2,A3,2,1,2 wells away
+20261223_single_well_H3N2,D4,A/Colombia/ANT-LDSP16743/2026,1,6922,59684,1186004,7,5562,109,19.87,False,False,False,False,A/Zambia/9-NIC-258/2026,2,20261223_single_well_H1N1,D4,,,another plate here
+20261223_single_well_H3N2,E4,A/Victoria/2623607756/2026,1,7008,56376,1280657,155,11950,137,22.72,False,False,False,False,A/SouthAfrica/NICD-R06260/2026,147,20261223_single_well_H3N2,E5,1,1,1 well away
+20261223_single_well_H3N2,A5,A/SouthAfrica/CHBAH-PET39963/2026,1,5315,42188,871811,10,8172,93,20.66,False,False,False,False,A/Tasmania/189/2026,2,20261223_single_well_H1N1,A5,,,another plate here
+20261223_single_well_H3N2,B5,A/Massachusetts/ISC-1092/2026,1,10129,85466,970341,1767,9321,162,11.35,False,False,False,False,A/Norway/5339/2026,1756,20261223_single_well_H3N2,B6,1,1,1 well away
+20261223_single_well_H3N2,C5,A/Georgia/34/2026,1,8526,69352,1272568,16,12586,142,18.35,False,False,False,False,A/Catalonia/NSVH151086316/2026,2,20261223_single_well_H1N1,C5,,,another plate here
+20261223_single_well_H3N2,D5,A/Rancagua/32088/2026,1,6501,54979,1098922,20,10556,132,19.99,False,False,False,False,A/SouthAustralia/2626901753/2026,11,20261223_single_well_H3N2,D6,1,1,1 well away
+20261223_single_well_H3N2,E5,A/SouthAfrica/NICD-R06260/2026,2,8395,69742,1379839,14,6478,132,19.78,False,False,False,False,A/Paraguay/12615915/2026,2,20261223_single_well_H3N2,D10,5,1,over 2 wells away
+20261223_single_well_H3N2,A6,A/NewYork/PV312396/2026,1,3550,28154,993016,14,5333,116,35.27,False,False,False,False,A/Netherlands/10493/2026,4,20261223_single_well_H1N1,A6,,,another plate here
+20261223_single_well_H3N2,B6,A/Norway/5339/2026,1,6249,49891,1247324,12,12013,119,25,False,False,False,False,A/HongKong/324/2026,1,20261223_single_well_H3N2,A2,4,1,over 2 wells away
+20261223_single_well_H3N2,C6,A/Perth/103/2026,1,11579,98668,1195712,10,12223,207,12.12,False,False,False,False,A/Saopaulo/CEVI_2600625/2026,2,20261223_single_well_H3N2,D7,1,1,1 well away
+20261223_single_well_H3N2,D6,A/SouthAustralia/2626901753/2026,2,10519,92746,1156744,3236,13431,244,12.47,False,False,False,False,A/Saopaulo/CEVI_2600625/2026,3228,20261223_single_well_H3N2,D7,1,1,1 well away
+20261223_single_well_H3N2,E6,A/Ukraine/6064/2026,1,12588,100390,1295516,9,5264,155,12.9,False,False,False,False,A/Massachusetts/ISC-1092/2026,2,20261223_single_well_H3N2,B5,3,1,over 2 wells away
+20261223_single_well_H3N2,A7,A/SouthAfrica/NICD-R04631/2026,1,11689,88229,1156801,8,21825,324,13.11,False,False,False,False,A/California/NIRC-IS-1179/2026,2,20261223_single_well_H3N2,A10,3,1,over 2 wells away
+20261223_single_well_H3N2,B7,A/France/ARA-RELAB-HCL026040797901/2026,1,4990,40186,1011827,16,9285,142,25.18,False,False,False,False,A/California/NIRC-IS-1179/2026,2,20261223_single_well_H3N2,A10,3,1,over 2 wells away
+20261223_single_well_H3N2,C7,A/Cuiaba/LEIAL8203/2026,1,9753,82734,1247246,10,12642,133,15.08,False,False,False,False,A/Ukraine/6064/2026,2,20261223_single_well_H3N2,E6,2,1,2 wells away
+20261223_single_well_H3N2,D7,A/Saopaulo/CEVI_2600625/2026,2,4600,36244,1292861,51309,14007,798,35.67,False,False,True,False,A/Ukraine/5822/2026,50810,20261223_single_well_H3N2,D8,1,1,1 well away
+20261223_single_well_H3N2,E7,A/CoteDIvoire/1165/2026,1,5108,41858,1023628,8,8807,147,24.45,False,False,False,False,A/Netherlands/1001/2026,2,20261223_single_well_H3N2,E1,6,1,over 2 wells away
+20261223_single_well_H3N2,A8,A/Norway/5194/2026,1,7517,59580,1123210,8,10668,154,18.85,False,False,False,False,A/Cuiaba/LEIAL8203/2026,1,20261223_single_well_H3N2,C7,2,1,2 wells away
+20261223_single_well_H3N2,B8,A/Valparaiso/30373/2026,1,4861,38774,1200936,3,10982,108,30.97,False,False,False,False,A/Ontario/PHL202600671/2026,2,20261223_single_well_H1N1,B8,,,another plate here
+20261223_single_well_H3N2,C8,A/HongKong/GIHSN-HKU-260413-002/2026,1,8059,70026,1322960,22,14926,177,18.89,False,False,False,False,A/CoteDIvoire/1165/2026,10,20261223_single_well_H3N2,E7,2,1,2 wells away
+20261223_single_well_H3N2,D8,A/Ukraine/5822/2026,2,5833,48802,1321345,11,14401,198,27.08,False,False,False,False,A/Croatia/10136RV/2023,4,20261223_single_well_H1N1,D8,,,another plate here
+20261223_single_well_H3N2,E8,A/Perth/63/2026,2,6703,54576,1308523,7,6069,124,23.98,False,False,False,False,A/Colombia/ANT-LDSP17095/2026,1,20261223_single_well_H3N2,D1,7,1,over 2 wells away
+20261223_single_well_H3N2,A9,A/SouthAfrica/PATH-CERI-C074536/2026,2,10927,89347,966082,11,8580,159,10.81,False,False,False,False,A/Utah/62/2026,2,20261223_single_well_H1N1,A9,,,another plate here
+20261223_single_well_H3N2,B9,A/SouthAfrica/NICD-R04414/2026,1,6183,47350,1129980,567,4029,116,23.86,False,False,False,False,A/NakhonPhanom/P556/2026,559,20261223_single_well_H3N2,B10,1,1,1 well away
+20261223_single_well_H3N2,C9,A/Bahia/2530/2026,1,8906,74044,1146518,4,11250,147,15.48,False,False,False,False,A/Colombia/ANT-LDSP16743/2026,1,20261223_single_well_H3N2,D4,5,1,over 2 wells away
+20261223_single_well_H3N2,D9,A/Ghana/FS-26-2639/2026,1,6171,51890,1210232,9,4750,129,23.32,False,False,False,False,A/Michigan/ISC-1083/2026,2,20261223_single_well_H3N2,D12,3,1,over 2 wells away
+20261223_single_well_H3N2,E9,A/HongKong/706/2026,1,8944,74942,957182,4,8852,136,12.77,False,False,False,False,A/Ghana/377/2026,1,20261223_single_well_H3N2,E10,1,1,1 well away
+20261223_single_well_H3N2,A10,A/California/NIRC-IS-1179/2026,1,9824,73137,1012255,5,10148,162,13.84,False,False,False,False,A/Bangladesh/icddrb-3260313038/2026,1,20261223_single_well_H3N2,E3,7,1,over 2 wells away
+20261223_single_well_H3N2,B10,A/NakhonPhanom/P556/2026,1,8707,68098,1138023,1179,11722,291,16.71,False,False,False,False,A/HongKong/324/2026,1173,20261223_single_well_H3N2,A2,8,1,over 2 wells away
+20261223_single_well_H3N2,C10,A/Denmark/2047/2026,1,7119,60432,1374485,9,15678,285,22.74,False,False,False,False,A/Bangladesh/icddrb-3260313038/2026,2,20261223_single_well_H3N2,E3,7,1,over 2 wells away
+20261223_single_well_H3N2,D10,A/Paraguay/12615915/2026,1,8195,67526,1423667,7,15347,204,21.08,False,False,False,False,A/Bangladesh/icddrb-3260313038/2026,1,20261223_single_well_H3N2,E3,7,1,over 2 wells away
+20261223_single_well_H3N2,E10,A/Ghana/377/2026,1,36707,282632,1120079,7,15190,390,3.963,False,False,False,False,A/Netherlands/1001/2026,3,20261223_single_well_H3N2,E1,9,1,over 2 wells away
+20261223_single_well_H3N2,A11,A/Peru/HUA-INS-249/2026,1,8282,62948,921135,13,4242,98,14.63,False,False,False,False,A/Bangkok/P3342/2026,2,20261223_single_well_H1N1,A11,,,another plate here
+20261223_single_well_H3N2,B11,A/Auckland/21215/2026,1,83429,651561,760526,15,11307,673,1.167,False,False,False,False,A/England/1923998/2026,2,20261223_single_well_H1N1,B11,,,another plate here
+20261223_single_well_H3N2,C11,A/NewSouthWales/2625816840/2026,1,15025,117351,1131413,9,12473,250,9.641,False,False,False,False,A/Denmark/2047/2026,2,20261223_single_well_H3N2,C10,1,1,1 well away
+20261223_single_well_H3N2,D11,A/SouthAustralia/2623912377/2026,2,10865,92498,1176012,7,12864,193,12.71,False,False,False,False,A/SouthAustralia/2626901753/2026,2,20261223_single_well_H3N2,D6,5,1,over 2 wells away
+20261223_single_well_H3N2,E11,A/SouthAustralia/2627000477/2026,2,5365,45191,1369052,7,15389,178,30.29,False,False,False,False,A/NewYork/NIRC-IS-1108/2026,3,20261223_single_well_H3N2,C3,8,1,over 2 wells away
+20261223_single_well_H3N2,A12,A/Perth/19/2026,1,10562,81682,1023315,12,9753,143,12.53,False,False,False,False,A/SouthAustralia/2623812428/2026,4,20261223_single_well_H1N1,A12,,,another plate here
+20261223_single_well_H3N2,B12,A/Florida/ISC-1254/2026,1,12344,92272,809983,10,21330,417,8.778,False,False,False,True,A/Ontario/PHL202600571/2026,3,20261223_single_well_H1N1,C1,,,another plate here
+20261223_single_well_H3N2,C12,A/Victoria/2626715523/2026,1,8844,70335,1140089,8,11147,159,16.21,False,False,False,False,A/California/NIRC-IS-1179/2026,1,20261223_single_well_H3N2,A10,2,1,2 wells away
+20261223_single_well_H3N2,D12,A/Michigan/ISC-1083/2026,1,6851,57709,1302217,4,12849,135,22.57,False,False,False,False,A/France/IDF-IPP01078/2026,1,20261223_single_well_H3N2,C1,11,1,over 2 wells away
